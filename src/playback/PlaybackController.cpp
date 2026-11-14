@@ -23,8 +23,12 @@
 #include "core/PlaybackCore.h"
 #include "spotify/SpotifySession.h"
 #include "playback/PlaybackState.h"
+#include "spotify/SpotifyJson.h"
 
 #include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLoggingCategory>
 #include <QQmlEngine>
 #include <QRandomGenerator>
@@ -562,6 +566,76 @@ void PlaybackController::queueDidChange()
     syncQueueModels();
     emit queueChanged();
     preloadNextTrack();
+    extendWithAutoplay();
+}
+
+void PlaybackController::extendWithAutoplay()
+{
+    if (!m_settings->autoplayEnabled() || m_remote || !m_currentSong || m_repeatMode != RepeatMode::Off
+        || !m_currentSong->uri.startsWith(QLatin1StringView("spotify:track:"))
+        || m_autoplayAskedFor == m_currentSong->instanceId || nextQueueSong(false)) {
+        return;
+    }
+    m_autoplayAskedFor = m_currentSong->instanceId;
+
+    // what played last, oldest first, and the rest of the queue: none of it
+    // is wanted again
+    QStringList recent;
+    for (const QList<Song> *songs : std::initializer_list<const QList<Song> *> {&m_history, &activeQueue()}) {
+        for (const Song &song : *songs) {
+            if (song.uri.startsWith(QLatin1StringView("spotify:track:")) && !song.isSameInstance(*m_currentSong)) {
+                recent.removeAll(song.uri);
+                recent.append(song.uri);
+            }
+        }
+    }
+    recent.append(m_currentSong->uri);
+    const CancelToken token = m_autoplayRequest.renew();
+    detach(runAutoplay(*m_currentSong, recent.mid(std::max<qsizetype>(0, recent.size() - 50)), token));
+}
+
+QCoro::Task<> PlaybackController::runAutoplay(Song seed, QStringList recentUris, CancelToken token)
+{
+    QList<Song> found;
+    try {
+        co_await m_session->ensureFreshPlaybackConnection();
+        const QJsonObject response
+            = QJsonDocument::fromJson((co_await m_core->radioTracksJson(seed.uri, recentUris)).toUtf8()).object();
+        for (const QJsonValue &value : response.value(QStringLiteral("tracks")).toArray()) {
+            if (const auto song = json::track(value.toObject()); song && !recentUris.contains(song->uri)) {
+                found.append(*song);
+            }
+        }
+    } catch (const Cancelled &) {
+        co_return;
+    } catch (const SpotifyError &error) {
+        qCWarning(lcPlayer).noquote() << "Autoplay after" << seed.name << "failed:" << error.message();
+    }
+    if (isCancelled(token)) {
+        co_return;
+    }
+    m_autoplayRequest.finish(token);
+    const bool startNow = std::exchange(m_autoplayStartsWhenReady, false);
+    // only while the seed is still the last song: anything played or queued
+    // since then decides what comes next instead
+    if (found.isEmpty() || !isCurrent(seed) || nextQueueSong(false)) {
+        if (startNow && isCurrent(seed)) {
+            finishQueue();
+        }
+        co_return;
+    }
+    qCInfo(lcPlayer).noquote() << "Autoplay adds" << found.size() << "songs after" << seed.name;
+    m_queue.append(found);
+    if (m_shuffle) {
+        m_shuffledQueue.append(found);
+    }
+    queueDidChange();
+    syncMediaSession();
+    if (startNow) {
+        if (const auto next = nextQueueSong(false)) {
+            startPlayback(*next);
+        }
+    }
 }
 
 void PlaybackController::preloadNextTrack()
@@ -644,7 +718,10 @@ void PlaybackController::playLoadingTest()
 void PlaybackController::beginPlayback(const Song &song, const QList<Song> &queue, bool fromSearch)
 {
     const bool inQueue = std::any_of(queue.begin(), queue.end(), [&](const Song &item) { return item.isSameInstance(song); });
-    m_queue = inQueue ? queue : QList<Song> {song};
+    // a song picked from search plays on its own, and autoplay goes on from
+    // it, as in spotify, rather than through the other results
+    const bool alone = !inQueue || (fromSearch && m_settings->autoplayEnabled());
+    m_queue = alone ? QList<Song> {song} : queue;
     m_history.clear();
     m_playingFromUserQueue = false;
     if (m_shuffle) {
@@ -1440,6 +1517,16 @@ void PlaybackController::handleEndOfTrack()
     if (advanceToNext()) {
         return;
     }
+    // autoplay still on its way: the song after this one waits for it
+    if (m_autoplayAskedFor == m_currentSong->instanceId && m_autoplayRequest.isRunning()) {
+        m_autoplayStartsWhenReady = true;
+        return;
+    }
+    finishQueue();
+}
+
+void PlaybackController::finishQueue()
+{
     // the queue is over, and the core is told so too: the offline output never
     // paused itself, and would play whatever it was handed next. neither
     // output can resume from the end, so play starts the song over.
@@ -1645,6 +1732,9 @@ void PlaybackController::reset()
     m_remote = false;
     m_playbackRequest.cancel();
     m_lyricsRequest.cancel();
+    m_autoplayRequest.cancel();
+    m_autoplayAskedFor = 0;
+    m_autoplayStartsWhenReady = false;
     m_queue.clear();
     m_history.clear();
     m_shuffledQueue.clear();

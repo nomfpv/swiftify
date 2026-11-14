@@ -92,6 +92,12 @@ void swiftify_core_playlist_json(const SwiftifyCore *core, uint64_t request_id,
  * /v1/artists/{id}/top-tracks response. */
 void swiftify_core_artist_top_tracks_json(const SwiftifyCore *core, uint64_t request_id,
                                           const char *artist_uri);
+/* songs to go on with once the queue runs out, as spotify's autoplay picks
+ * them for seed_uri (what played). recent_uris is the songs that played
+ * last, one per line, oldest first. completes with json shaped like the top
+ * tracks response. */
+void swiftify_core_radio_tracks_json(const SwiftifyCore *core, uint64_t request_id, const char *seed_uri,
+                                     const char *recent_uris);
 /* plays a music file of the person's own from anywhere on disk: mp3, flac,
  * ogg vorbis, wav, aiff, or aac or apple lossless in an m4a. */
 void swiftify_core_play_file(const SwiftifyCore *core, uint64_t request_id, const char *path);

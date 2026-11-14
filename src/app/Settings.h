@@ -51,6 +51,7 @@ class Settings : public QObject {
     Q_PROPERTY(int streamingQuality READ streamingQuality WRITE setStreamingQuality NOTIFY streamingQualityChanged FINAL)
     Q_PROPERTY(bool normalizeVolume READ normalizeVolume WRITE setNormalizeVolume NOTIFY normalizeVolumeChanged FINAL)
     Q_PROPERTY(bool crossfadeEnabled READ crossfadeEnabled WRITE setCrossfadeEnabled NOTIFY crossfadeEnabledChanged FINAL)
+    Q_PROPERTY(bool autoplayEnabled READ autoplayEnabled WRITE setAutoplayEnabled NOTIFY autoplayEnabledChanged FINAL)
     Q_PROPERTY(int crossfadeDurationSeconds READ crossfadeDurationSeconds WRITE setCrossfadeDurationSeconds NOTIFY crossfadeDurationSecondsChanged FINAL)
     /// how much of the songs streamed is kept, so playing one again needs no
     /// download: 500, 1000 or 2000 megabytes
@@ -148,6 +149,9 @@ public:
     void setNormalizeVolume(bool value);
     bool crossfadeEnabled() const { return m_crossfadeEnabled; }
     void setCrossfadeEnabled(bool value);
+    /// once the queue runs out, similar songs keep playing, as in spotify
+    bool autoplayEnabled() const { return m_autoplayEnabled; }
+    void setAutoplayEnabled(bool value);
     int crossfadeDurationSeconds() const { return m_crossfadeDurationSeconds; }
     void setCrossfadeDurationSeconds(int value);
     /// animate the immersive background with the music
@@ -237,6 +241,7 @@ signals:
     void streamingQualityChanged();
     void normalizeVolumeChanged();
     void crossfadeEnabledChanged();
+    void autoplayEnabledChanged();
     void crossfadeDurationSecondsChanged();
     void songCacheMegabytesChanged();
     void livingBackdropChanged();
@@ -284,6 +289,7 @@ private:
     int m_streamingQuality = 160;
     bool m_normalizeVolume = false;
     bool m_crossfadeEnabled = false;
+    bool m_autoplayEnabled = true;
     int m_crossfadeDurationSeconds = 5;
     int m_songCacheMegabytes = 1000;
     bool m_livingBackdrop = true;

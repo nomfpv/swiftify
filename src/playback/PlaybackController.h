@@ -285,6 +285,12 @@ private:
     bool skipUnavailable(const Song &song, bool steppingBack);
     void syncQueueModels();
     void queueDidChange();
+    /// on the queue's last song, asks spotify's autoplay for songs to go on
+    /// with, as its own app does, and adds them to the end
+    void extendWithAutoplay();
+    QCoro::Task<> runAutoplay(Song seed, QStringList recentUris, CancelToken token);
+    /// the queue ran out: playback stops where it is
+    void finishQueue();
     void preloadNextTrack();
     void syncMediaSession();
     void reset();
@@ -324,6 +330,14 @@ private:
     SongListModel *m_userQueueModel;
     QueueListModel *m_queueEntries;
     SongListModel *m_previouslyPlayed;
+
+    /// asking for autoplay songs, and which song (instance) it was asked for,
+    /// so each last song asks once
+    TaskSlot m_autoplayRequest;
+    quint64 m_autoplayAskedFor = 0;
+    /// the last song ended before the autoplay songs arrived: the first starts
+    /// when they do
+    bool m_autoplayStartsWhenReady = false;
 
     /// whatever is asking the core to make sound right now: a song loading, a
     /// resume, an output rebuild. empty once it finished or was withdrawn.

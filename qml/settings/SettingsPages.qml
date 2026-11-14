@@ -230,6 +230,20 @@ Item {
             }
 
             ContentSection {
+                title: qsTr("Autoplay")
+                symbol: "all_inclusive"
+
+                ConfigSwitch {
+                    text: qsTr("Keep playing similar songs when the queue ends")
+                    checked: Settings.autoplayEnabled
+                    onToggledTo: (checked) => Settings.autoplayEnabled = checked
+                }
+                NoteText {
+                    text: qsTr("like spotify does after a song u searched for")
+                }
+            }
+
+            ContentSection {
                 title: qsTr("Sleep Timer")
                 symbol: "bedtime"
 

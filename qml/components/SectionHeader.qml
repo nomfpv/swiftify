@@ -42,7 +42,8 @@ Item {
         id: badge
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.symbol.length > 0
+        // the life is strange theme heads its shelves in handwriting alone
+        visible: root.symbol.length > 0 && !Lis.active
         size: 34
         iconSize: 18
         shape: root.iconShape
@@ -59,6 +60,23 @@ Item {
         text: root.title
         elide: Text.ElideRight
         font.pixelSize: root.width < 320 ? Appearance.fontSize.larger : Appearance.fontSize.title
+        rotation: Lis.active ? Lis.tilt(root.title, 1.2) : 0
+    }
+
+    // underlined twice, by hand, under the life is strange theme
+    Repeater {
+        model: Lis.active ? 2 : 0
+        Rectangle {
+            required property int index
+            x: titleText.x + index * 6
+            y: titleText.y + titleText.height - 2 + index * 4
+            width: titleText.contentWidth * (index === 0 ? 1.04 : 0.8)
+            height: index === 0 ? 1.8 : 1.3
+            rotation: Lis.tilt(root.title + index, 1.1)
+            antialiasing: true
+            color: Lis.dark ? "#d8d2c6" : "#8a3b2e"
+            opacity: index === 0 ? 0.75 : 0.5
+        }
     }
 
     WavyLine {
@@ -68,7 +86,7 @@ Item {
         anchors.rightMargin: 14
         anchors.verticalCenter: parent.verticalCenter
         height: 8
-        visible: width > 24
+        visible: width > 24 && !Lis.active
         color: Appearance.colors.outlineVariant
     }
 
@@ -78,9 +96,9 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         visible: root.showsSeeAll
-        variant: TextButton.Tonal
+        variant: Lis.active ? TextButton.Text : TextButton.Tonal
         symbol: "arrow_forward"
-        text: qsTr("See All")
+        text: Lis.active ? qsTr("see all") : qsTr("See All")
         iconOnly: root.width < titleText.x + titleText.implicitWidth + naturalWidth + 24
         compactSize: root.width < 280 ? 32 : 40
         onClicked: root.seeAll()

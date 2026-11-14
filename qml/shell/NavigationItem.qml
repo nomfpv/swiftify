@@ -39,6 +39,12 @@ T.AbstractButton {
     property bool keepsShape: false
     property alias trailing: trailingSlot.data
     property int indent: 0
+    /// the journal's yellow tab, on its light pages
+    readonly property bool lisHighlighter: Lis.active && !Lis.dark
+    /// under the life is strange theme the drawer is the journal's contents,
+    /// written out by hand: no pill or icons, the page's own entry ringed in
+    /// pen, a stroke of highlighter under the pointer
+    readonly property bool lisContents: Lis.active
 
     implicitHeight: 40
     hoverEnabled: true
@@ -48,6 +54,7 @@ T.AbstractButton {
         // the state layer of an unselected row
         Rectangle {
             anchors.fill: parent
+            visible: !root.lisContents
             radius: Appearance.rounding.full
             color: !root.selected && root.down ? Appearance.colors.layer1Active
                  : Qt.alpha(Appearance.colors.layer1Hover, !root.selected && root.hovered ? 1 : 0)
@@ -69,9 +76,12 @@ T.AbstractButton {
             width: parent.width * (0.35 + 0.65 * Math.min(openness, 1))
             height: parent.height
             opacity: root.selected ? 1 : 0
-            visible: opacity > 0
-            radius: height / 2
-            wavy: root.selected && root.hovered
+            visible: opacity > 0 && !root.lisContents
+            // under the life is strange theme, a stroke of highlighter like
+            // the journal's tabs
+            radius: Lis.active ? 4 : height / 2
+            rotation: Lis.active ? -0.8 : 0
+            wavy: root.selected && root.hovered && !Lis.active
             depth: 2
             wavelength: 14
 
@@ -85,14 +95,47 @@ T.AbstractButton {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
-                color: root.down ? Appearance.colors.secondaryContainerActive
+                radius: Lis.active ? 4 : height / 2
+                color: root.lisHighlighter ? (root.down ? "#e6c92a" : root.hovered ? "#f7e35a" : "#f3d93b")
+                     : root.down ? Appearance.colors.secondaryContainerActive
                      : root.hovered ? Appearance.colors.secondaryContainerHover : Appearance.colors.secondaryContainer
 
                 Behavior on color {
                     ElementMoveFastColor {}
                 }
             }
+        }
+
+        // the life is strange theme's highlighter, as far as the words go
+        Rectangle {
+            visible: root.lisContents
+            x: label.parent.x + label.x - 6
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 3
+            width: label.contentWidth + 12
+            height: parent.height * 0.42
+            radius: 2
+            rotation: Lis.tilt(root.text, 1.2)
+            antialiasing: true
+            color: Qt.alpha("#f3d93b", Lis.dark ? 0.25 : 0.55)
+            opacity: root.hovered || root.down ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Appearance.duration(140) }
+            }
+        }
+        // and its pen, round the page that is open
+        LisSketchCircle {
+            visible: root.lisContents && root.selected
+            x: label.parent.x + label.x - 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: label.contentWidth + 24
+            height: parent.height + 2
+            color: Lis.dark ? "#e9e4da" : "#2b4f8c"
+            strokeWidth: 1.7
+            wobble: 2.2
+            boiling: root.hovered
+            seed: Lis.seedOf(root.text) % 97
         }
 
         Rectangle {
@@ -116,7 +159,7 @@ T.AbstractButton {
 
             Item {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !root.showArtwork
+                visible: !root.showArtwork && !root.lisContents
                 width: 24
                 height: 24
 
@@ -148,19 +191,35 @@ T.AbstractButton {
                 visible: root.showArtwork
                 width: 24
                 height: 24
-                radius: 5
+                radius: root.lisContents ? 0 : 5
+                rotation: root.lisContents ? Lis.tilt(root.fallbackKey, 5) : 0
                 source: root.artworkUrl
                 fallbackKey: root.fallbackKey
+
+                // a snapshot stuck in by its border, under the life is strange theme
+                Rectangle {
+                    visible: root.lisContents
+                    z: -1
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    anchors.bottomMargin: -5
+                    color: "#fbf8f1"
+                    border.width: 1
+                    border.color: Qt.rgba(0, 0, 0, 0.12)
+                }
             }
 
             StyledText {
+                id: label
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 36
+                width: parent.width - (root.lisContents && !root.showArtwork ? 0 : 36)
                 text: root.text
                 elide: Text.ElideRight
-                font.pixelSize: Appearance.fontSize.small
-                font.weight: root.selected ? Font.DemiBold : Font.Medium
-                color: root.selected ? Appearance.colors.onSecondaryContainer : Appearance.colors.onSurface
+                font.pixelSize: root.lisContents && !root.showArtwork ? Appearance.fontSize.normal : Appearance.fontSize.small
+                font.weight: root.lisContents ? Font.Normal : root.selected ? Font.DemiBold : Font.Medium
+                color: root.lisContents ? (root.selected ? (Lis.dark ? "#ffffff" : "#1f3b6e") : Appearance.colors.onSurface)
+                     : root.selected ? (root.lisHighlighter ? "#2e2a26" : Appearance.colors.onSecondaryContainer)
+                                     : Appearance.colors.onSurface
             }
         }
 

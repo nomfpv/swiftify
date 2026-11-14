@@ -307,6 +307,11 @@ signals:
     void loadingChanged();
     void playlistSaveFinished(bool ok);
     void playlistDeleted(const QString &id);
+    /// the listener changed their library: saved, pinned, added, removed or
+    /// deleted something
+    void consequential();
+    /// the listener saved a song: max takes its photo
+    void photographed(const swiftify::Song &song);
 
 private:
     struct Destination {
@@ -349,6 +354,9 @@ private:
 
     QCoro::Task<> loadPlaylists();
     QCoro::Task<> loadHome();
+    /// a demo's library (AppController::isDemo): life is strange's soundtrack and
+    /// playlists in place of the account's own
+    QCoro::Task<> loadDemoLibrary();
     QCoro::Task<> loadSavedSongs();
     QCoro::Task<> loadSavedSongTotal();
     /// a save or removal before the list has loaded

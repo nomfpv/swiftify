@@ -40,6 +40,11 @@ T.AbstractButton {
     /// hovered, a square cover's edge turns wavy; a round one's squiggle
     /// runs round it instead
     property bool wavyOnHover: !circular
+    /// under the life is strange theme a square cover is a polaroid: a paper
+    /// frame, the title written on its strip, leaning until hovered
+    readonly property bool polaroid: Lis.active && !circular
+    readonly property real polaroidMargin: polaroid ? Math.round(artworkSize * 0.055) : 0
+    readonly property real polaroidStrip: polaroid ? Math.round(artworkSize * 0.2) : 0
 
     signal secondaryClicked()
 
@@ -61,18 +66,78 @@ T.AbstractButton {
         id: column
         spacing: 8
 
-        MediaArtwork {
-            id: artwork
+        Item {
+            id: frame
             width: root.artworkSize
-            height: root.artworkSize
-            source: root.artworkUrl
-            placeholderSymbol: root.placeholderSymbol
-            fallbackKey: root.fallbackKey
-            circular: root.circular
-            current: root.current
-            badgeSymbol: root.badgeSymbol
-            hovered: root.hovered
-            wavy: root.wavyOnHover && root.hovered
+            height: root.artworkSize + (root.polaroid ? root.polaroidStrip : 0)
+            rotation: root.polaroid && !root.hovered ? Lis.tilt(root.fallbackKey, 3.5) : 0
+
+            Behavior on rotation {
+                enabled: !Appearance.performanceMode
+                SpringAnimation { spring: 3; damping: 0.28; epsilon: 0.05 }
+            }
+
+            SoftShadow {
+                anchors.fill: parent
+                visible: root.polaroid
+                radius: 2
+                blur: root.hovered ? 14 : 8
+                offset: Qt.vector2d(0, root.hovered ? 7 : 3)
+                color: Qt.rgba(0, 0, 0, root.hovered ? 0.3 : 0.18)
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                visible: root.polaroid
+                radius: 2
+                color: Lis.dark ? "#e8e3d8" : "#fcf9f2"
+            }
+
+            MediaArtwork {
+                id: artwork
+                x: root.polaroidMargin
+                y: root.polaroidMargin
+                width: root.artworkSize - 2 * root.polaroidMargin
+                height: width
+                radius: root.polaroid ? 1 : Appearance.sizes.artworkRadius
+                source: root.artworkUrl
+                placeholderSymbol: root.placeholderSymbol
+                fallbackKey: root.fallbackKey
+                circular: root.circular
+                current: root.current
+                badgeSymbol: root.badgeSymbol
+                hovered: root.hovered
+                wavy: root.wavyOnHover && root.hovered && !root.polaroid
+            }
+
+            // the title, written on the polaroid's strip
+            StyledText {
+                visible: root.polaroid
+                x: root.polaroidMargin
+                y: root.artworkSize - root.polaroidMargin
+                width: root.artworkSize - 2 * root.polaroidMargin
+                height: root.polaroidStrip + root.polaroidMargin
+                text: root.title
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: Math.max(Appearance.fontSize.small, Math.round(root.artworkSize * 0.1))
+                color: "#2e2a26"
+            }
+
+            // pinned to the wall, or taped into the journal
+            Image {
+                readonly property bool taped: Lis.seedOf(root.fallbackKey) % 3 === 0
+                visible: Lis.active
+                source: Lis.asset(taped ? "tape.png" : "pushpin.png")
+                width: taped ? root.artworkSize * 0.42 : 22
+                height: taped ? width * 0.19 : 21
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: taped ? 0 : Lis.tilt(root.fallbackKey + "pin", root.artworkSize * 0.2)
+                y: taped ? -height * 0.45 : 1
+                rotation: taped ? Lis.tilt(root.fallbackKey + "tape", 7) : 0
+                smooth: true
+                mipmap: true
+            }
         }
 
         // the words are drawn before the cover and its shadow, which only
@@ -81,6 +146,7 @@ T.AbstractButton {
         // in a shelf could share a draw with its neighbour
         StyledText {
             z: -1
+            visible: !root.polaroid
             width: root.artworkSize
             text: root.title
             maximumLineCount: root.titleLines

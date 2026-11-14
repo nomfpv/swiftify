@@ -62,7 +62,13 @@ Item {
     readonly property real innerSize: showsRing ? artworkSize * ring.innerRadiusRatio : artworkSize
     readonly property real artworkRadius: showsVideo
         ? Math.max(16, Math.min(24, Math.min(videoWidth, videoHeight) * 0.045))
-        : Math.max(18, innerSize * 0.055)
+        : polaroid ? 2 : Math.max(18, innerSize * 0.055)
+    /// under the life is strange theme a square cover is a polaroid: smaller
+    /// inside its paper frame, the song written on the strip below
+    readonly property bool polaroid: Lis.active && !roundCover && !showsVideo
+    readonly property real coverSize: polaroid ? innerSize * 0.76 : innerSize
+    readonly property real polaroidMargin: coverSize * 0.06
+    readonly property real polaroidStrip: coverSize * 0.24
     /// the song the title and artist show, which over a crossfade changes
     /// once the old one has faded out
     property song shownSong
@@ -141,6 +147,7 @@ Item {
             y: root.compactHorizontal ? (content.height - height) / 2 : 0
             width: root.stageWidth
             height: root.stageHeight
+            rotation: root.polaroid ? -2.5 : 0
             // a new song's cover pops in with a spring, or sweeps in over a crossfade
             transform: Scale {
                 id: pop
@@ -169,8 +176,9 @@ Item {
 
             ArtworkGlow {
                 anchors.centerIn: parent
-                width: root.showsVideo ? root.videoWidth : root.innerSize
-                height: root.showsVideo ? root.videoHeight : root.innerSize
+                anchors.verticalCenterOffset: cover.anchors.verticalCenterOffset
+                width: root.showsVideo ? root.videoWidth : root.coverSize
+                height: root.showsVideo ? root.videoHeight : root.coverSize
                 intensity: 0.42
                 glowRadius: 44
                 cornerRadius: root.artworkRadius
@@ -196,12 +204,47 @@ Item {
                 cutPhase: cover.squigglePhase
             }
 
+            // the polaroid's paper, pinned up
+            Rectangle {
+                visible: root.polaroid
+                x: cover.x - root.polaroidMargin
+                y: cover.y - root.polaroidMargin
+                width: cover.width + 2 * root.polaroidMargin
+                height: cover.height + root.polaroidMargin + root.polaroidStrip
+                radius: 2
+                color: "#f7f3ea"
+
+                StyledText {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: root.polaroidMargin
+                    height: root.polaroidStrip - root.polaroidMargin
+                    text: root.shownSong.name
+                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignHCenter
+                    color: "#2e2a26"
+                    font.pixelSize: Math.max(18, Math.round(root.coverSize * 0.085))
+                }
+
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -height * 0.35
+                    width: 34
+                    height: 32
+                    source: Lis.asset("pushpin.png")
+                    smooth: true
+                    mipmap: true
+                }
+            }
+
             ArtworkImage {
                 id: cover
                 objectName: "immersiveCover"
                 anchors.centerIn: parent
-                width: root.innerSize
-                height: root.innerSize
+                anchors.verticalCenterOffset: root.polaroid ? -(root.polaroidStrip - root.polaroidMargin) / 2 : 0
+                width: root.coverSize
+                height: root.coverSize
                 visible: !root.showsVideo
                 radius: root.artworkRadius
                 circular: root.roundCover
@@ -276,8 +319,9 @@ Item {
                     height: root.compactHorizontal ? 52 : (root.showsVideo ? 36 : root.layout.titleHeight)
                     text: root.shownSong.name
                     horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: root.compactHorizontal ? 24 : (root.showsVideo ? 22 : root.layout.titleFontSize)
-                    font.weight: Font.Bold
+                    font.pixelSize: (root.compactHorizontal ? 24 : (root.showsVideo ? 22 : root.layout.titleFontSize)) * (Lis.active ? 1.15 : 1)
+                    // the game's captions: plain white handwriting
+                    font.weight: Lis.active ? Font.Normal : Font.Bold
                     color: "white"
                     rounded: true
                     animateChange: !metadataFade.running
@@ -361,6 +405,7 @@ Item {
                     followsCrossfade: true
                     activeColor: PlayerStyle.primary
                     trackColor: Qt.rgba(1, 1, 1, 0.2)
+                    lisInk: "white"
                 }
                 Time {
                     id: remainingTime
@@ -371,9 +416,18 @@ Item {
                 }
             }
 
+            // the game's hud, under the life is strange theme
+            LisHudTransport {
+                visible: Lis.active
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: root.compactHorizontal ? 6 : 22
+                controlsOpacity: root.controlsOpacity
+            }
+
             Row {
                 id: transport
                 objectName: "immersiveTransport"
+                visible: !Lis.active
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: root.compactHorizontal ? Math.max(8, Math.min(28, (details.width - 196) / 4)) : 28
                 opacity: root.controlsOpacity

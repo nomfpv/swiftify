@@ -27,7 +27,7 @@ Rectangle {
 
     property alias text: input.text
     readonly property bool editing: input.activeFocus
-    property string placeholder: qsTr("Search")
+    property string placeholder: Lis.active ? qsTr("Search the journal...") : qsTr("Search")
     signal accepted()
 
     function focusField() {
@@ -37,11 +37,24 @@ Rectangle {
 
     implicitWidth: 260
     implicitHeight: 40
-    radius: height / 2
-    color: input.activeFocus ? Qt.alpha(Appearance.colors.surfaceContainerHighest, 0.5)
+    // under the life is strange theme, a strip of paper with a pencil line
+    radius: Lis.active ? 2 : height / 2
+    color: Lis.active ? (Lis.dark ? "#232327" : "#fbf6e8")
+         : input.activeFocus ? Qt.alpha(Appearance.colors.surfaceContainerHighest, 0.5)
                              : Appearance.colors.surfaceContainerHigh
-    border.width: input.activeFocus ? 2 : 0
+    border.width: input.activeFocus && !Lis.active ? 2 : 0
     border.color: Appearance.colors.primary
+
+    Rectangle {
+        visible: Lis.active
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 8
+        anchors.bottomMargin: 6
+        height: input.activeFocus ? 2 : 1
+        color: input.activeFocus ? Appearance.colors.primary : Qt.alpha(Appearance.colors.onSurface, 0.35)
+    }
 
     Behavior on color {
         ElementMoveFastColor {}

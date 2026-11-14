@@ -56,6 +56,8 @@ class SpectrumItem : public QQuickItem {
     Q_PROPERTY(qreal cutAmplitude READ cutAmplitude WRITE setCutAmplitude NOTIFY cutChanged FINAL)
     Q_PROPERTY(qreal cutWaves READ cutWaves WRITE setCutWaves NOTIFY cutChanged FINAL)
     Q_PROPERTY(qreal cutPhase READ cutPhase WRITE setCutPhase NOTIFY cutChanged FINAL)
+    /// colours of its own rather than the cover's; empty follows the cover
+    Q_PROPERTY(QList<QColor> barColors READ barColors WRITE setBarColors NOTIFY styleChanged FINAL)
 
 public:
     enum class Kind { Compact, Immersive, Ring, Equalizer };
@@ -76,6 +78,8 @@ public:
     void setSensitivity(qreal sensitivity);
     bool isSuspended() const { return m_suspended; }
     void setSuspended(bool suspended);
+    QList<QColor> barColors() const { return m_barColorsOverride; }
+    void setBarColors(const QList<QColor> &colors);
     qreal innerRadiusRatio() const { return 0.66; }
     qreal cutRadius() const { return m_cutRadius; }
     void setCutRadius(qreal radius) { setCut(m_cutRadius, radius); }
@@ -147,6 +151,7 @@ private:
     qreal m_sensitivity = 1;
     bool m_suspended = false;
     SpectrumStyle m_style;
+    QList<QColor> m_barColorsOverride;
     qreal m_cutRadius = 0;
     qreal m_cutAmplitude = 0;
     qreal m_cutWaves = 0;

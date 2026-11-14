@@ -296,6 +296,15 @@ void SpectrumItem::setSensitivity(qreal sensitivity)
     }
 }
 
+void SpectrumItem::setBarColors(const QList<QColor> &colors)
+{
+    if (m_barColorsOverride != colors) {
+        m_barColorsOverride = colors;
+        rebuildStyle();
+        emit styleChanged();
+    }
+}
+
 void SpectrumItem::setActive(bool active)
 {
     if (m_active == active) {
@@ -346,6 +355,7 @@ void SpectrumItem::rebuildStyle()
     }
     // the gain on the analyser's output, a setting rather than a rebuild
     m_style.levelScale *= float(m_sensitivity);
+    m_style.paletteOverride = m_barColorsOverride;
     applyPalette();
     retarget();
     updateOpacity(false);

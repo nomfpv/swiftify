@@ -51,7 +51,8 @@ QtObject {
         property: "speed"
         value: root.spinSpeed
     }
-    readonly property string catchphrase: qsTr("i mean i guess bro")
+    /// under the life is strange theme, one of max's lines
+    readonly property string catchphrase: Lis.active ? Lis.quote : qsTr("i mean i guess bro")
 
     /// a clicked cover flying to the hero of the page it opens (HeroFlight).
     /// the click arms it with where the cover was; the hero that appears
@@ -144,7 +145,7 @@ QtObject {
     signal settingsRequested()
 
     function showCatchphrase(message: string) {
-        toastRequested(message.length > 0 ? message : catchphrase)
+        toastRequested(message.length > 0 ? message : Lis.active ? Lis.nextQuote() : catchphrase)
     }
 
     /// what the + in the sidebar and the new-playlist tile do: an old library

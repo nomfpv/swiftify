@@ -50,24 +50,26 @@ QtObject {
     }
     final readonly property Rounding rounding: Rounding {}
 
+    // max's handwriting (Lis) runs small, so the theme scales every size up
     component FontSizes: QtObject {
-        final readonly property int smallest: 10
-        final readonly property int smaller: 12
-        final readonly property int smallie: 13
-        final readonly property int small: 15
-        final readonly property int normal: 16
-        final readonly property int large: 17
-        final readonly property int larger: 19
-        final readonly property int huge: 22
-        final readonly property int hugeAss: 23
-        final readonly property int title: 22
-        final readonly property int headline: 30
-        final readonly property int display: 36
+        final readonly property int smallest: Math.round(10 * Lis.fontScale)
+        final readonly property int smaller: Math.round(12 * Lis.fontScale)
+        final readonly property int smallie: Math.round(13 * Lis.fontScale)
+        final readonly property int small: Math.round(15 * Lis.fontScale)
+        final readonly property int normal: Math.round(16 * Lis.fontScale)
+        final readonly property int large: Math.round(17 * Lis.fontScale)
+        final readonly property int larger: Math.round(19 * Lis.fontScale)
+        final readonly property int huge: Math.round(22 * Lis.fontScale)
+        final readonly property int hugeAss: Math.round(23 * Lis.fontScale)
+        final readonly property int title: Math.round(22 * Lis.fontScale)
+        final readonly property int headline: Math.round(30 * Lis.fontScale)
+        final readonly property int display: Math.round(36 * Lis.fontScale)
     }
     final readonly property FontSizes fontSize: FontSizes {}
 
-    // end4's google sans flex when installed (see Fonts.cpp for the fallbacks).
-    final readonly property string fontFamily: Theme.fontFamily
+    // end4's google sans flex when installed (see Fonts.cpp for the fallbacks),
+    // or max's handwriting under the life is strange theme
+    final readonly property string fontFamily: Lis.active ? Lis.handFamily : Theme.fontFamily
     final readonly property string monoFontFamily: Theme.monoFontFamily
     final readonly property string iconFontFamily: "Material Symbols Rounded"
 

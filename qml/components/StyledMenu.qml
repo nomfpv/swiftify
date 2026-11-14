@@ -71,11 +71,25 @@ T.Menu {
         spacing: 2
     }
 
+    // under the life is strange theme, a scrap of the journal's paper (or its
+    // black cover) taped up
     background: Rectangle {
         implicitWidth: 220
-        radius: Appearance.rounding.normal
-        color: root.scheme.surfaceContainer
+        radius: Lis.active ? 2 : Appearance.rounding.normal
+        rotation: Lis.active ? -0.6 : 0
+        antialiasing: true
+        color: Lis.active ? (root.scheme.dark ? "#232327" : "#fbf6e8") : root.scheme.surfaceContainer
         border.width: 1
-        border.color: root.scheme.layer0Border
+        border.color: Lis.active ? Qt.rgba(0, 0, 0, 0.08) : root.scheme.layer0Border
+
+        Image {
+            visible: Lis.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -height / 2
+            width: 70
+            height: 14
+            rotation: 3
+            source: Lis.asset("tape.png")
+        }
     }
 }

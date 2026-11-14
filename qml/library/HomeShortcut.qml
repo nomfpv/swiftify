@@ -43,28 +43,95 @@ T.AbstractButton {
         Bounce {}
     }
 
-    // hovered, its edge turns to running scallops
-    background: WavyClip {
-        radius: 16
-        wavy: root.hovered
-        depth: 2.5
-        wavelength: 18
-
-        Rectangle {
+    // hovered, its edge turns to running scallops; under the life is strange
+    // theme, an index card taped into the journal, straightening under the
+    // pointer
+    background: Item {
+        Item {
             anchors.fill: parent
-            radius: 16
-            // two steps up from the page (surfaceContainerLow), so it stands off it
-            color: root.hovered ? Appearance.colors.surfaceContainerHighest : Appearance.colors.surfaceContainerHigh
+            visible: Lis.active
+            rotation: root.hovered ? 0 : Lis.tilt(root.title, 1.6)
 
-            Behavior on color {
-                ElementMoveFastColor {}
+            Behavior on rotation {
+                NumberAnimation { duration: Appearance.duration(180); easing.type: Easing.OutCubic }
+            }
+
+            SoftShadow {
+                anchors.fill: card
+                radius: 1
+                blur: 8
+                offset: Qt.vector2d(1, 3)
+                color: Qt.rgba(0, 0, 0, 0.18)
+            }
+            Rectangle {
+                id: card
+                anchors.fill: parent
+                radius: 1
+                antialiasing: true
+                color: Lis.dark ? "#26252a" : "#fffdf5"
+
+                // the card's rules: a red one down the side, blue across
+                Repeater {
+                    model: Math.floor(card.height / 16)
+                    Rectangle {
+                        required property int index
+                        x: 0
+                        y: 14 + index * 16
+                        width: card.width
+                        height: 1
+                        color: Qt.rgba(0.36, 0.55, 0.8, Lis.dark ? 0.12 : 0.22)
+                    }
+                }
+                Rectangle {
+                    x: 30
+                    width: 1
+                    height: card.height
+                    color: Qt.rgba(0.85, 0.3, 0.3, 0.35)
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.alpha("#f3d93b", root.hovered ? 0.18 : 0)
+                }
+            }
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: Lis.tilt(root.title + "tape", 30)
+                y: -7
+                width: 74
+                height: 16
+                rotation: Lis.tilt(root.title + "t", 5)
+                source: Lis.asset("tape.png")
+                opacity: 0.85
+            }
+        }
+
+        WavyClip {
+            anchors.fill: parent
+            visible: !Lis.active
+            radius: 16
+            wavy: root.hovered
+            depth: 2.5
+            wavelength: 18
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 16
+                // two steps up from the page (surfaceContainerLow), so it stands off it
+                color: root.hovered ? Appearance.colors.surfaceContainerHighest : Appearance.colors.surfaceContainerHigh
+
+                Behavior on color {
+                    ElementMoveFastColor {}
+                }
             }
         }
     }
 
     contentItem: Item {
+        rotation: Lis.active && !root.hovered ? Lis.tilt(root.title, 1.6) : 0
+
         ShapeIcon {
             id: badge
+            visible: !Lis.active
             anchors.left: parent.left
             anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
@@ -79,8 +146,8 @@ T.AbstractButton {
         }
 
         Column {
-            anchors.left: badge.right
-            anchors.leftMargin: 12
+            anchors.left: Lis.active ? parent.left : badge.right
+            anchors.leftMargin: Lis.active ? 42 : 12
             anchors.right: chevron.left
             anchors.verticalCenter: parent.verticalCenter
             spacing: 3
@@ -89,8 +156,9 @@ T.AbstractButton {
                 width: parent.width
                 text: root.title
                 elide: Text.ElideRight
-                font.pixelSize: Appearance.fontSize.small
-                font.weight: Font.DemiBold
+                font.pixelSize: Lis.active ? Appearance.fontSize.larger : Appearance.fontSize.small
+                font.weight: Lis.active ? Font.Normal : Font.DemiBold
+                color: Lis.active ? (Lis.dark ? "#ffffff" : "#1f3b6e") : Appearance.colors.onSurface
             }
             StyledText {
                 width: parent.width
@@ -106,9 +174,9 @@ T.AbstractButton {
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            text: "chevron_right"
-            iconSize: 18
-            color: Appearance.colors.outline
+            text: Lis.active ? "arrow_right_alt" : "chevron_right"
+            iconSize: Lis.active ? 24 : 18
+            color: Lis.active ? Appearance.colors.onSurfaceVariant : Appearance.colors.outline
         }
     }
 

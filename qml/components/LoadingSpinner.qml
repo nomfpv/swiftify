@@ -68,6 +68,7 @@ Item {
         morph: root.morph
         color: root.color
         spinAngle: (root.turn + root.kick) % 360
+        visible: !Lis.active
         opacity: 1
 
         SequentialAnimation on opacity {
@@ -76,6 +77,30 @@ Item {
             onRunningChanged: if (!running) body.opacity = 1
             NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+        }
+    }
+
+    // the rewind spiral, turning back, under the life is strange theme
+    Image {
+        id: spiral
+        visible: Lis.active
+        anchors.centerIn: parent
+        width: parent.width * 1.3
+        height: width * 249 / 484
+        source: Lis.asset("spiral.png")
+        smooth: true
+        mipmap: true
+        layer.enabled: Lis.dark
+        layer.effect: ShaderEffect {
+            fragmentShader: "qrc:/shaders/lis_chalk.frag.qsb"
+        }
+
+        NumberAnimation on rotation {
+            running: Lis.active && root.running && root.visible && !Appearance.performanceMode
+            from: 360
+            to: 0
+            duration: 1600
+            loops: Animation.Infinite
         }
     }
 

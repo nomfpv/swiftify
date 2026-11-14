@@ -44,7 +44,12 @@ Item {
         ElementMoveSmall {}
     }
 
-    onSerialChanged: if (shown && visible) timer.restart()
+    /// what chloe says above it, under the life is strange theme
+    property string chloeSays: Lis.chloeOnErrors[0]
+    onSerialChanged: {
+        chloeSays = Lis.chloeOnErrors[Math.floor(Math.random() * Lis.chloeOnErrors.length)]
+        if (shown && visible) timer.restart()
+    }
 
     Timer {
         id: timer
@@ -53,10 +58,14 @@ Item {
         onTriggered: root.dismissed()
     }
 
+    // under the life is strange theme, a text from chloe: white, edged in
+    // the orange of max's phone
     Rectangle {
         anchors.fill: parent
-        radius: Appearance.rounding.normal
-        color: Appearance.colors.errorContainer
+        radius: Lis.active ? 0 : Appearance.rounding.normal
+        color: Lis.active ? "white" : Appearance.colors.errorContainer
+        border.width: Lis.active ? 2 : 0
+        border.color: "#f39a24"
     }
 
     Row {
@@ -66,8 +75,18 @@ Item {
         width: parent.width - 24
         spacing: 12
 
+        Image {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Lis.active
+            width: 36
+            height: 36
+            source: Lis.asset("avatar_chloe.png")
+            smooth: true
+        }
+
         ShapeIcon {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !Lis.active
             size: 32
             iconSize: 18
             shape: "softBoom"
@@ -79,11 +98,12 @@ Item {
         TextEdit {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 440)
-            text: root.message
+            text: Lis.active ? root.chloeSays + "
+" + root.message : root.message
             readOnly: true
             selectByMouse: true
             wrapMode: TextEdit.Wrap
-            color: Appearance.colors.onErrorContainer
+            color: Lis.active ? "#2e2a26" : Appearance.colors.onErrorContainer
             selectionColor: Appearance.colors.error
             selectedTextColor: Appearance.colors.onError
             font.family: Appearance.fontFamily
@@ -95,7 +115,7 @@ Item {
             symbol: "close"
             size: 32
             iconSize: 20
-            iconColor: Appearance.colors.onErrorContainer
+            iconColor: Lis.active ? "#2e2a26" : Appearance.colors.onErrorContainer
             onClicked: root.dismissed()
         }
     }

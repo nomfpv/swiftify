@@ -140,6 +140,14 @@ const QList<Family> kFamilies {
       0xff268bd2, 0xff2aa198, 0xffb58900, 0xffdc322f},
      {0xff00212b, 0xff00212b, 0xff002b36, 0xff073642, 0xff0d4452, 0xff586e75, 0xff93a1a1, 0xff839496, 0xff586e75,
       0xff268bd2, 0xff2aa198, 0xffb58900, 0xffdc322f}},
+    // life is strange: max's journal. light is its pages (paper, pencil, the
+    // butterfly's blue, the highlighter tab, her phone's orange); dark is its
+    // black cover, drawn on in chalk and watercolour
+    {QStringLiteral("lifeisstrange"), QStringLiteral("Life is Strange"),
+     {0xfffbf7ee, 0xffe8dcc4, 0xfff6f0e3, 0xffece3d0, 0xffe2d6bf, 0xffd2c4a8, 0xff2e2a26, 0xff6a6156, 0xff9a8f80,
+      0xff2a74bd, 0xffe9c01c, 0xffe9851f, 0xffc0392b},
+     {0xff0d0d0f, 0xff141416, 0xff1a1a1d, 0xff242428, 0xff2e2e33, 0xff3a3a40, 0xffefece6, 0xffb9b5ad, 0xff85817a,
+      0xff4fb3ff, 0xffc56cf0, 0xfff39a24, 0xffff6b6b}},
     // one, from atom: one light and one dark
     {QStringLiteral("one"), QStringLiteral("One"),
      {0xffffffff, 0xffeaeaeb, 0xfffafafa, 0xffe5e5e6, 0xffdbdbdc, 0xffd4d4d4, 0xff383a42, 0xff696c77, 0xffa0a1a7,

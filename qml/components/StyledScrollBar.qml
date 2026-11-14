@@ -32,8 +32,9 @@ T.ScrollBar {
     visible: policy !== T.ScrollBar.AlwaysOff && size < 1
     hoverEnabled: true
 
+    // a pencil stroke under the life is strange theme
     contentItem: Rectangle {
-        radius: Appearance.rounding.full
+        radius: Lis.active ? 1 : Appearance.rounding.full
         color: root.pressed ? Appearance.colors.onSurface : Appearance.colors.onSurfaceVariant
         opacity: root.policy === T.ScrollBar.AlwaysOn || root.active || root.hovered ? 0.45 : 0
 

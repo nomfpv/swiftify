@@ -36,19 +36,36 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: 16
         anchors.verticalCenter: parent.verticalCenter
-        text: root.text
-        font.pixelSize: Appearance.fontSize.smaller
-        font.weight: Font.DemiBold
-        color: Appearance.colors.onSurfaceVariant
+        // a heading of the journal's contents under the life is strange
+        // theme, underlined by hand
+        text: Lis.active ? root.text + ":" : root.text
+        font.pixelSize: Lis.active ? Appearance.fontSize.large : Appearance.fontSize.smaller
+        font.weight: Lis.active ? Font.Normal : Font.DemiBold
+        color: Lis.active ? (Lis.dark ? "#c9c3b8" : "#8a3b2e") : Appearance.colors.onSurfaceVariant
+        rotation: Lis.active ? Lis.tilt(root.text, 1.5) : 0
     }
 
     WavyLine {
+        visible: !Lis.active
         anchors.left: label.right
         anchors.leftMargin: 10
         anchors.right: trailingSlot.left
         anchors.rightMargin: trailingSlot.width > 0 ? 6 : 12
         anchors.verticalCenter: parent.verticalCenter
         color: Appearance.colors.outlineVariant
+    }
+
+    Rectangle {
+        visible: Lis.active
+        anchors.left: label.left
+        anchors.top: label.bottom
+        anchors.topMargin: -3
+        width: label.contentWidth + 4
+        height: 1.6
+        rotation: Lis.tilt(root.text + "_", 1.4)
+        antialiasing: true
+        color: label.color
+        opacity: 0.7
     }
 
     Row {

@@ -64,6 +64,8 @@
 #include <QGuiApplication>
 #endif
 #include <QEvent>
+#include <QFile>
+#include <QSettings>
 #include <QIcon>
 #include <QPlatformSurfaceEvent>
 #include <QSet>
@@ -297,7 +299,24 @@ int main(int argc, char *argv[])
     fonts::loadInterfaceFont();
 
     ErrorCenter errors(nullptr);
-    Settings settings(nullptr);
+    // a demo films with settings of its own, copied fresh from the real ones,
+    // so nothing it changes outlasts it
+    std::unique_ptr<Settings> ownSettings;
+    if (AppController::isDemo()) {
+        const QString real = QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Swiftify"),
+                                       QStringLiteral("Swiftify")).fileName();
+        QString demo = real;
+        demo.replace(QStringLiteral(".ini"), QStringLiteral("-demo.ini"));
+        QFile::remove(demo);
+        QFile::copy(real, demo);
+        ownSettings = std::make_unique<Settings>(demo, nullptr);
+        ownSettings->setTrackListening(false);
+        ownSettings->setDiscordEnabled(false);
+        ownSettings->setThemeSource(QStringLiteral("lifeisstrange"));
+    } else {
+        ownSettings = std::make_unique<Settings>(nullptr);
+    }
+    Settings &settings = *ownSettings;
     Translations translations(&settings);
     Theme theme(&settings);
     QNetworkAccessManager network;

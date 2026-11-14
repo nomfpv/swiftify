@@ -30,11 +30,13 @@ T.Popup {
     id: root
 
     property int page: 0
+    // the life is strange theme's own page comes last, while the theme is on
     readonly property list<string> titles: [qsTr("Visualizer"), qsTr("Background"), qsTr("Playback"), qsTr("Files"), qsTr("Appearance"), qsTr("Performance"),
-                                            qsTr("Account"), qsTr("About")]
+                                            qsTr("Account"), qsTr("About")].concat(Lis.active ? [qsTr("Life is Strange")] : [])
     readonly property list<string> symbols: ["graphic_eq", "wallpaper", "play_circle", "folder", "palette", "speed",
-                                             "account_circle", "info"]
-    readonly property list<string> shapes: ["sunny", "flower", "cookie9", "softBoom", "clover4", "gem", "cookie12", "heart"]
+                                             "account_circle", "info"].concat(Lis.active ? ["auto_stories"] : [])
+    readonly property list<string> shapes: ["sunny", "flower", "cookie9", "softBoom", "clover4", "gem", "cookie12", "heart"].concat(Lis.active ? ["cookie9"] : [])
+    onTitlesChanged: if (page >= titles.length) page = 0
 
     parent: T.Overlay.overlay
     anchors.centerIn: parent
@@ -62,10 +64,30 @@ T.Popup {
     }
 
     background: Rectangle {
-        radius: Appearance.rounding.large + 8
+        radius: Lis.active ? 4 : Appearance.rounding.large + 8
         color: Appearance.colors.layer0
         border.width: 1
         border.color: Appearance.colors.layer0Border
+
+        // taped into the journal, under the life is strange theme
+        Image {
+            visible: Lis.active
+            x: -18
+            y: 4
+            width: 90
+            height: 18
+            rotation: -38
+            source: Lis.asset("tape.png")
+        }
+        Image {
+            visible: Lis.active
+            x: parent.width - 72
+            y: 4
+            width: 90
+            height: 18
+            rotation: 38
+            source: Lis.asset("tape.png")
+        }
     }
 
     contentItem: Item {
@@ -95,6 +117,36 @@ T.Popup {
                 y: 16
                 width: railScroller.width
                 spacing: 4
+
+                // max's door at blackwell, under the life is strange theme
+                Rectangle {
+                    visible: Lis.active
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 86
+                    height: doorPlate.implicitHeight + 14
+                    radius: 2
+                    rotation: -2
+                    antialiasing: true
+                    color: Lis.dark ? "#2a2a2f" : "#fbf6e8"
+                    border.width: 1
+                    border.color: Qt.alpha(Appearance.colors.onSurface, 0.2)
+
+                    Column {
+                        id: doorPlate
+                        anchors.centerIn: parent
+                        StyledText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "219"
+                            font.pixelSize: Appearance.fontSize.huge
+                        }
+                        StyledText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Max Caulfield"
+                            font.pixelSize: Appearance.fontSize.smallest
+                            color: Appearance.colors.onSurfaceVariant
+                        }
+                    }
+                }
 
                 Repeater {
                     model: root.titles.length
@@ -171,8 +223,16 @@ T.Popup {
             anchors.topMargin: 8
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
-            radius: Appearance.rounding.large
+            radius: Lis.active ? 3 : Appearance.rounding.large
             color: Appearance.colors.layer1
+
+            Image {
+                anchors.fill: parent
+                visible: Lis.active && !Lis.dark
+                source: Lis.asset("journal_spread.jpg")
+                fillMode: Image.PreserveAspectCrop
+                opacity: 0.85
+            }
 
             // each page's own scatter of faint shapes, kept inside the card
             // and its rounding

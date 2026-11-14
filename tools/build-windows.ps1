@@ -133,7 +133,7 @@ function Find-MingwCompiler {
 
 function Initialize-Msvc {
     $vswhere = Find-Application 'vswhere.exe' @("${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe")
-    $installation = (Invoke-Native $vswhere @('-latest', '-products', '*', '-version', '[17.1,18.0)', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath') | Out-String).Trim()
+    $installation = (Invoke-Native $vswhere @('-latest', '-products', '*', '-version', '[17.1,19.0)', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath') | Out-String).Trim()
     if (-not $installation) {
         throw 'Install Visual Studio 2022 17.1+ (or Build Tools) with Desktop development with C++.'
     }
@@ -270,7 +270,10 @@ function Invoke-WindowsBuild {
 
         Write-Host 'Building Swiftify...'
         $appBuild = Join-Path $buildDirectory 'swiftify'
-        Invoke-Native $cmake (@('-S', $sourceRoot, '-B', $appBuild) + $commonOptions + @("-DRust_TOOLCHAIN=$rustToolchain", "-DRust_CARGO_TARGET=$rustTarget", '-DSWIFTIFY_BUNDLED_QT=ON', "-DCMAKE_INSTALL_PREFIX=$($InstallPrefix.Replace('\', '/'))")) | Out-Host
+        # soloist (for accounts librespot gets no keys for) needs qt websockets
+        $soloist = if (Test-Path -LiteralPath "$QtPath\lib\cmake\Qt6WebSockets\Qt6WebSocketsConfig.cmake") { 'ON' } else { 'OFF' }
+        Write-Host "Soloist: $soloist"
+        Invoke-Native $cmake (@('-S', $sourceRoot, '-B', $appBuild) + $commonOptions + @("-DRust_TOOLCHAIN=$rustToolchain", "-DRust_CARGO_TARGET=$rustTarget", "-DSWIFTIFY_SOLOIST=$soloist", '-DSWIFTIFY_BUNDLED_QT=ON', "-DCMAKE_INSTALL_PREFIX=$($InstallPrefix.Replace('\', '/'))")) | Out-Host
         Invoke-Native $cmake @('--build', $appBuild, '--parallel', "$Jobs") | Out-Host
         Invoke-Native $cmake @('--install', $appBuild) | Out-Host
         if (-not (Test-Path -LiteralPath (Join-Path $InstallPrefix 'share\licenses\swiftify\LICENSE') -PathType Leaf)) {

@@ -30,6 +30,15 @@ Item {
     /// under the immersive player: the lines change, nothing scrolls
     property bool suspended: false
     property MaterialScheme scheme: Appearance.colors
+    /// written on a page of lined paper, under the life is strange theme
+    property bool paper: Lis.active
+
+    LisLinedPaper {
+        anchors.fill: parent
+        anchors.margins: 4
+        visible: root.paper
+        dark: root.scheme.dark
+    }
 
     Column {
         anchors.centerIn: parent
@@ -48,7 +57,7 @@ Item {
         Reveal.shown: !Player.loadingLyrics && !Player.hasLyrics
         symbol: "lyrics"
         title: qsTr("Lyrics Unavailable")
-        description: Player.lyricsMessage.length > 0 ? qsTranslate("Errors", Player.lyricsMessage) : qsTr("i guess bro")
+        description: Player.lyricsMessage.length > 0 ? qsTranslate("Errors", Player.lyricsMessage) : Lis.active ? Lis.quote : qsTr("i guess bro")
     }
 
     ListView {
@@ -59,8 +68,8 @@ Item {
         spacing: 22
         topMargin: 18
         bottomMargin: 18
-        leftMargin: 24
-        rightMargin: 24
+        leftMargin: root.paper ? 58 : 24
+        rightMargin: root.paper ? 18 : 24
         clip: true
         // dragged past either end, it stretches and springs back
         cacheBuffer: 2000
@@ -129,6 +138,24 @@ Item {
             width: list.width - list.leftMargin - list.rightMargin
             height: text.implicitHeight
 
+            // a stroke of highlighter over the line being sung
+            Rectangle {
+                visible: root.paper
+                x: -6
+                y: text.height * 0.12
+                width: text.contentWidth * text.scale + 12
+                height: text.height * text.scale * 0.85
+                radius: 3
+                rotation: -0.6
+                antialiasing: true
+                color: root.scheme.dark ? Qt.rgba(0.77, 0.42, 0.94, 0.32) : Qt.rgba(0.96, 0.85, 0.2, 0.6)
+                opacity: line.active && Player.lyricsSynchronized ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Appearance.duration(280) }
+                }
+            }
+
             property real lag: 0
             transform: Translate { y: line.lag }
 
@@ -153,9 +180,9 @@ Item {
                 transformOrigin: Item.TopLeft
                 text: line.words.length > 0 ? line.words : "♪"
                 wrapMode: Text.Wrap
-                font.pixelSize: 22
-                font.weight: Font.Bold
-                color: root.scheme.onSurface
+                font.pixelSize: root.paper ? 24 : 22
+                font.weight: root.paper ? Font.Normal : Font.Bold
+                color: root.paper && !root.scheme.dark ? "#2e2a26" : root.scheme.onSurface
                 // the sung line grows on a spring, or with reduced motion on
                 // the plain ease out the column scrolls with
                 property real springing: line.active ? 1 : 19 / 22

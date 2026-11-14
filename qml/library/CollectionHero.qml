@@ -41,8 +41,11 @@ Item {
     readonly property real artworkSize: stacked ? Math.min(176, (width - 2 * Appearance.sizes.pageMargin) * 0.5)
                                               : Math.min(Appearance.sizes.headerArtwork, sideArtworkSpace)
 
-    implicitHeight: stacked ? artworkSize + details.implicitHeight + 100
-                            : Math.max(artworkSize, details.implicitHeight) + 80
+    /// the polaroid's strip, under the life is strange theme
+    readonly property real polaroidExtra: Lis.active && !circular ? artworkSize * 0.25 : 0
+
+    implicitHeight: stacked ? artworkSize + polaroidExtra + details.implicitHeight + 100
+                            : Math.max(artworkSize + polaroidExtra, details.implicitHeight) + 80
 
     // the collection's own scatter of faint shapes, behind it all
     Stickers {
@@ -68,6 +71,43 @@ Item {
         readonly property bool ready: artworkSlot.children.length > 0 || cover.ready
 
         Component.onCompleted: UiState.claimHero(artworkBox)
+
+        // under the life is strange theme, a splash of the journal's
+        // watercolour behind a polaroid, pinned to the page
+        Image {
+            visible: Lis.active
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: parent.width * 0.12
+            width: parent.width * 1.75
+            height: width * 247 / 255
+            source: Lis.asset(Lis.seedOf(root.title) % 2 === 0 ? "watercolor_purple.png" : "watercolor_pink_blue.png")
+            fillMode: Image.PreserveAspectFit
+            rotation: Lis.tilt(root.title, 25)
+            opacity: Lis.dark ? 0.55 : 0.75
+            smooth: true
+        }
+        Rectangle {
+            visible: Lis.active && !root.circular
+            x: -parent.width * 0.06
+            y: -parent.width * 0.06
+            width: parent.width * 1.12
+            height: parent.height * 1.3
+            radius: 2
+            color: Lis.dark ? "#e8e3d8" : "#fcf9f2"
+
+            StyledText {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 8
+                height: parent.height * 0.16
+                text: root.title
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                color: "#2e2a26"
+                font.pixelSize: Math.round(root.artworkSize * 0.09)
+            }
+        }
 
         Binding {
             target: UiState
@@ -106,22 +146,36 @@ Item {
             anchors.fill: parent
             opacity: artworkBox.awaitingFlight ? 0 : 1
         }
+
+        Image {
+            visible: Lis.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.circular ? -6 : -parent.width * 0.06 - 4
+            width: 30
+            height: 28
+            source: Lis.asset("pushpin.png")
+            smooth: true
+            mipmap: true
+        }
     }
 
     Column {
         id: details
         objectName: "heroDetails"
         x: root.stacked ? Appearance.sizes.pageMargin : artworkBox.x + artworkBox.width + 24
-        y: root.stacked ? artworkBox.y + artworkBox.height + 20
+        y: root.stacked ? artworkBox.y + artworkBox.height + root.polaroidExtra + 20
                         : 40 + Math.max(0, artworkBox.height - implicitHeight)
         width: Math.max(0, root.width - x - Appearance.sizes.pageMargin)
         spacing: 9
 
-        // the kind, as a chip with a symbol
+        // the kind, as a chip with a symbol (a strip of label tape under the
+        // life is strange theme)
         Rectangle {
             width: Math.min(parent.width, kindRow.implicitWidth + 20)
             height: 26
-            radius: height / 2
+            radius: Lis.active ? 2 : height / 2
+            rotation: Lis.active ? -1.5 : 0
+            antialiasing: true
             color: Appearance.colors.primaryContainer
 
             Row {
@@ -154,8 +208,8 @@ Item {
             maximumLineCount: 2
             wrapMode: Text.Wrap
             elide: Text.ElideRight
-            font.pixelSize: root.titleSize
-            font.weight: Font.Bold
+            font.pixelSize: Lis.active ? Math.round(root.titleSize * 1.15) : root.titleSize
+            font.weight: Lis.active ? Font.Medium : Font.Bold
         }
 
         StyledText {
@@ -185,7 +239,7 @@ Item {
                     visible: modelData.length > 0
                     width: Math.min(parent.width, factText.implicitWidth + 18)
                     height: 24
-                    radius: height / 2
+                    radius: Lis.active ? 2 : height / 2
                     color: Appearance.colors.surfaceContainerHigh
 
                     StyledText {

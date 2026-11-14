@@ -34,6 +34,8 @@ ApplicationWindow {
     readonly property real layoutWidth: width / zoom
     readonly property real layoutHeight: height / zoom
     readonly property real effectiveSidebarWidth: Math.max(132, Math.min(sidebarWidth, layoutWidth * 0.28))
+    /// the room the life is strange theme's journal tabs stand up into
+    readonly property real lisTabs: Lis.active ? 30 : 0
     readonly property bool inAppWindowControls: !App.macOS && (App.windows ? !Settings.nativeTitleBar : Settings.showWindowControls)
     /// the strip the traffic lights sit in, kept clear above the sidebar
     readonly property real titleBarInset: App.macOS ? Math.max(28, shell.SafeArea.margins.top)
@@ -250,6 +252,44 @@ ApplicationWindow {
         // nothing under the opaque immersive player is drawn, or animates
         visible: window.onScreen && !Session.evaluatingStoredLogin && window.immersiveReveal < 1
 
+        // the life is strange theme's desk, dark wood in a lamp's light,
+        // with max's journal lying open on it
+        Rectangle {
+            anchors.fill: parent
+            visible: Lis.active
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Lis.dark ? "#111013" : "#3a2b22" }
+                GradientStop { position: 1.0; color: Lis.dark ? "#08080a" : "#1e1611" }
+            }
+
+            Image {
+                anchors.fill: parent
+                visible: !Lis.dark
+                source: Lis.asset("parchment.jpg")
+                fillMode: Image.Tile
+                opacity: 0.07
+                asynchronous: true
+            }
+        }
+        // above the strip that moves the window, which would take their clicks;
+        // they stop at the pages' edge, as if tucked behind it
+        LisBookTabs {
+            z: 1
+            visible: Lis.active
+            x: book.x + book.spine + 22
+            y: book.y + book.tabsHeight - height
+        }
+        LisBook {
+            id: book
+            visible: Lis.active
+            x: 6
+            y: window.titleBarInset + 4
+            width: parent.width - 12
+            height: parent.height - y - 4
+            tabsHeight: window.lisTabs
+            spine: sidebar.x + sidebar.width + 9 - x
+        }
+
         // the top edge moves the window, as a title bar would: the gutter
         // above the page and, on macos, the traffic lights' strip. it sits
         // under everything else, so it only gets what nothing above takes.
@@ -273,8 +313,9 @@ ApplicationWindow {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: 8 + window.titleBarInset
-            anchors.leftMargin: 8
+            anchors.topMargin: 8 + window.titleBarInset + window.lisTabs
+            anchors.bottomMargin: Lis.active ? 16 : 0
+            anchors.leftMargin: Lis.active ? 18 : 8
             width: window.effectiveSidebarWidth
         }
 
@@ -300,15 +341,24 @@ ApplicationWindow {
             id: sheet
             objectName: "mainSheet"
             anchors.left: sidebar.right
-            anchors.leftMargin: 8
+            anchors.leftMargin: Lis.active ? 18 : 8
             anchors.right: inspector.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: Lis.active && !inspector.shown ? 16 : 8
             anchors.top: parent.top
-            anchors.topMargin: 8
+            anchors.topMargin: 8 + window.lisTabs
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 8
-            radius: Appearance.rounding.large
-            color: Appearance.colors.layer1
+            anchors.bottomMargin: Lis.active ? 14 : 8
+            // under the life is strange theme the page is the book's own
+            radius: Lis.active ? 0 : Appearance.rounding.large
+            color: Lis.active ? "transparent" : Appearance.colors.layer1
+
+            // the journal's pages, or its black cover, under the life is
+            // strange theme
+            Loader {
+                anchors.fill: parent
+                active: Lis.active
+                sourceComponent: LisPageBackdrop {}
+            }
 
             // the pages fill the sheet: they scroll up under the top bar,
             // which has no background, only its buttons on their shapes
@@ -332,6 +382,7 @@ ApplicationWindow {
             // the pages clip square: what reaches into a corner is cut to
             // the sheet's rounding
             CornerCaps {
+                visible: !Lis.active
                 anchors.fill: parent
                 radius: sheet.radius
                 color: window.color
@@ -365,6 +416,14 @@ ApplicationWindow {
                 width: Math.max(0, Math.min(720, sheet.width - 36))
                 Reveal.shown: !UiState.needsSetup
                 onImmersiveRequested: UiState.immersiveOpen = true
+
+                // the life is strange theme's butterfly, resting on it while
+                // the music is paused
+                LisPerch {
+                    x: 40
+                    anchors.bottom: parent.top
+                    anchors.bottomMargin: -12
+                }
             }
         }
 
@@ -376,11 +435,13 @@ ApplicationWindow {
             readonly property bool shown: (Player.showingLyrics || Player.showingQueue) && !UiState.immersiveOpen
                                           && !UiState.needsSetup && window.rightPanelFits
             anchors.right: parent.right
-            anchors.rightMargin: shown ? 8 : 0
+            anchors.rightMargin: shown ? (Lis.active ? 18 : 8) : 0
             anchors.top: parent.top
-            anchors.topMargin: 8 + (window.inAppWindowControls && Settings.windowControlsOnRight ? 36 : 0)
+            // the window's buttons sit on the desk above the book
+            anchors.topMargin: Lis.active ? 16 + window.lisTabs
+                             : 8 + (window.inAppWindowControls && Settings.windowControlsOnRight ? 36 : 0)
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 8
+            anchors.bottomMargin: Lis.active ? 20 : 8
             width: shown ? Appearance.sizes.sideSheetWidth : 0
             clip: true
             // shut, it is hidden rather than only cut to nothing: the lyrics
@@ -396,8 +457,12 @@ ApplicationWindow {
             Rectangle {
                 width: Appearance.sizes.sideSheetWidth
                 height: parent.height
-                radius: Appearance.rounding.large
-                color: Appearance.colors.layer1
+                // a loose sheet of notebook paper slipped into the journal,
+                // under the life is strange theme
+                radius: Lis.active ? 1 : Appearance.rounding.large
+                color: Lis.active ? (Lis.dark ? "#202024" : "#fbf8f0") : Appearance.colors.layer1
+                border.width: Lis.active ? 1 : 0
+                border.color: Qt.rgba(0, 0, 0, Lis.dark ? 0.5 : 0.12)
 
                 LyricsPanel {
                     objectName: "mainLyricsPanel"
@@ -702,6 +767,35 @@ ApplicationWindow {
         window: window
     }
 
+    // the life is strange theme's moments, over the window: max's rewind,
+    // the butterflies, the consequences, and a song from the game
+    Loader {
+        anchors.fill: parent
+        active: Lis.active
+        sourceComponent: Item {
+            LisRewind {
+                anchors.fill: parent
+                target: UiState.immersiveOpen ? immersive : shell
+            }
+            LisButterflies {
+                id: butterflies
+                anchors.fill: parent
+            }
+            LisEasterEggs {
+                anchors.fill: parent
+                butterflies: butterflies
+            }
+            LisConsequence {
+                x: 24
+                y: window.titleBarInset + 20
+            }
+            LisCameo {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+            }
+        }
+    }
+
     Toast {
         id: toast
         anchors.centerIn: parent
@@ -820,6 +914,23 @@ ApplicationWindow {
 
     LoginDialog {}
 
+    // the life is strange theme's episode card, as the app opens
+    LisEpisodeCard {
+        id: episodeCard
+        anchors.fill: parent
+    }
+
+    // max's journal, opened from the sidebar (life is strange theme)
+    Loader {
+        id: journal
+        anchors.fill: parent
+        active: Lis.active && Lis.journalOpen
+        sourceComponent: LisJournal {
+            onClosed: Lis.journalOpen = false
+            Component.onCompleted: forceActiveFocus()
+        }
+    }
+
     // dialogs seldom opened are built when asked for, and let go of once
     // they have closed
     Loader {
@@ -902,6 +1013,18 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: window.setZoom(window.zoom + window.zoomStep) }
     Shortcut { sequences: ["Ctrl+-"]; onActivated: window.setZoom(window.zoom - window.zoomStep) }
     Shortcut { sequence: "Ctrl+0"; onActivated: window.setZoom(1) }
+
+    // a demo's tour, over everything (App.demo)
+    Loader {
+        anchors.fill: parent
+        active: App.demo
+        sourceComponent: DemoDirector {
+            window: window
+            episodeCard: episodeCard
+            journal: journal
+            settings: settings
+        }
+    }
 
     Loader {
         active: App.nativeMenuBar

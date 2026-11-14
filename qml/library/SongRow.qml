@@ -61,12 +61,41 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: 8
-        color: root.isCurrent ? Qt.alpha(Appearance.colors.primary, 0.07)
+        color: Lis.active ? "transparent"
+             : root.isCurrent ? Qt.alpha(Appearance.colors.primary, 0.07)
              : root.hovered ? Qt.alpha(Appearance.colors.onSurface, 0.05)
              : Qt.alpha(Appearance.colors.onSurface, 0)
 
         Behavior on color {
             ColorAnimation { duration: Appearance.duration(120) }
+        }
+
+        // under the life is strange theme, a line of a notebook page, and a
+        // stroke of highlighter over the song playing or pointed at
+        Rectangle {
+            visible: Lis.active
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: Lis.dark ? Qt.rgba(0.55, 0.62, 0.8, 0.22) : Qt.rgba(0.36, 0.52, 0.78, 0.35)
+        }
+        Rectangle {
+            visible: Lis.active
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            height: parent.height * 0.62
+            width: (parent.width - 12) * (root.isCurrent ? 1 : root.hovered ? 1 : 0)
+            radius: 3
+            rotation: Lis.tilt(root.song.uri, 0.5)
+            antialiasing: true
+            color: Lis.dark ? Qt.rgba(0.77, 0.42, 0.94, root.isCurrent ? 0.3 : 0.16)
+                            : Qt.rgba(0.96, 0.85, 0.2, root.isCurrent ? 0.55 : 0.32)
+
+            Behavior on width {
+                NumberAnimation { duration: Appearance.motion(260); easing.type: Easing.OutCubic }
+            }
         }
     }
 

@@ -25,15 +25,18 @@ Item {
     id: root
 
     property string text
+    /// when it was said, for the life is strange theme's text message
+    property string sentAt
     function show(message: string) {
         root.text = message
+        root.sentAt = Qt.formatDateTime(new Date(), "MM/dd  h:mmap").toLowerCase()
         root.opacity = 1
         root.scale = 1
         hide.restart()
     }
 
-    implicitWidth: row.implicitWidth + 36
-    implicitHeight: 48
+    implicitWidth: Lis.active ? message.implicitWidth : row.implicitWidth + 36
+    implicitHeight: Lis.active ? message.implicitHeight : 48
     visible: opacity > 0
     opacity: 0
     scale: 0.9
@@ -56,12 +59,55 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !Lis.active
         radius: height / 2
         color: Appearance.colors.inverseSurface
     }
 
+    // under the life is strange theme, a text on max's phone: her picture,
+    // the words on the orange of her messages, and when she sent it
+    Row {
+        id: message
+        visible: Lis.active
+        spacing: 10
+
+        Image {
+            width: 44
+            height: 44
+            source: Lis.asset("avatar_max.png")
+            smooth: true
+        }
+
+        Rectangle {
+            width: Math.max(180, words.implicitWidth + 28)
+            height: words.implicitHeight + stamp.implicitHeight + 22
+            color: "#f39a24"
+
+            StyledText {
+                id: words
+                x: 14
+                y: 9
+                text: root.text
+                color: "white"
+                font.pixelSize: Appearance.fontSize.normal
+            }
+
+            StyledText {
+                id: stamp
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6
+                text: root.sentAt
+                color: "#2e2a26"
+                font.pixelSize: Appearance.fontSize.smaller
+            }
+        }
+    }
+
     Row {
         id: row
+        visible: !Lis.active
         anchors.centerIn: parent
         spacing: 10
 

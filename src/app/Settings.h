@@ -175,7 +175,8 @@ public:
     /// have to, beyond reduced motion's fades
     bool performanceMode() const { return m_performanceMode; }
     void setPerformanceMode(bool value);
-    bool noShapes() const { return m_noShapes; }
+    /// the life is strange theme draws by hand, so it has no material shapes
+    bool noShapes() const { return m_noShapes || m_themeSource == QLatin1StringView("lifeisstrange"); }
     void setNoShapes(bool value);
     /// system follows a discovered or explicitly selected Matugen scheme
     QString themeSource() const { return m_themeSource; }

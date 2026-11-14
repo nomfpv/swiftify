@@ -564,6 +564,113 @@ Item {
             }
         }
 
+        // the life is strange theme's effects, each on or off
+        Page {
+            visible: root.page === 8
+
+            ContentSection {
+                title: qsTr("Weather")
+                symbol: "ac_unit"
+
+                ConfigSwitch {
+                    text: qsTr("Snow")
+                    checked: Lis.store.snowFall
+                    onToggledTo: (checked) => { Lis.store.snowFall = checked; Lis.snow = checked }
+                }
+                ConfigSwitch {
+                    text: qsTr("Storm and rain")
+                    checked: Lis.store.storm
+                    onToggledTo: (checked) => { Lis.store.storm = checked; if (!checked) Lis.storm = false }
+                }
+                ConfigSwitch {
+                    text: qsTr("Two moons and the eclipse")
+                    checked: Lis.store.omens
+                    onToggledTo: (checked) => Lis.store.omens = checked
+                }
+            }
+
+            ContentSection {
+                title: qsTr("Butterflies")
+                symbol: "flutter_dash"
+
+                ConfigSwitch {
+                    text: qsTr("Butterflies flying across the window")
+                    checked: Lis.store.butterflies
+                    onToggledTo: (checked) => Lis.store.butterflies = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Butterfly resting on the player while paused")
+                    checked: Lis.store.perch
+                    onToggledTo: (checked) => Lis.store.perch = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("\"This action will have consequences\"")
+                    checked: Lis.store.consequences
+                    onToggledTo: (checked) => Lis.store.consequences = checked
+                }
+            }
+
+            ContentSection {
+                title: qsTr("Max's powers")
+                symbol: "history"
+
+                ConfigSwitch {
+                    text: qsTr("Rewind effect when going back")
+                    checked: Lis.store.rewindEffect
+                    onToggledTo: (checked) => Lis.store.rewindEffect = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Nosebleed after rewinding too much")
+                    checked: Lis.store.nosebleed
+                    onToggledTo: (checked) => Lis.store.nosebleed = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Camera flash and photo when liking a song")
+                    checked: Lis.store.photos
+                    onToggledTo: (checked) => Lis.store.photos = checked
+                }
+            }
+
+            ContentSection {
+                title: qsTr("Journal")
+                symbol: "auto_stories"
+
+                ConfigSwitch {
+                    text: qsTr("Texts from Chloe, Warren and the others")
+                    checked: Lis.store.textMessages
+                    onToggledTo: (checked) => Lis.store.textMessages = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Episode card when opening the app")
+                    checked: Lis.store.episodeCard
+                    onToggledTo: (checked) => Lis.store.episodeCard = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Stickers on the pages")
+                    checked: Lis.store.stickers
+                    onToggledTo: (checked) => Lis.store.stickers = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Max's selfie on songs from the game")
+                    checked: Lis.store.cameo
+                    onToggledTo: (checked) => Lis.store.cameo = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Easter eggs (Optional Photos)")
+                    checked: Lis.store.easterEggs
+                    onToggledTo: (checked) => Lis.store.easterEggs = checked
+                }
+                NoteText {
+                    text: qsTr("Optional Photos found: %1/%2. Reduce motion stops snow, rain and the flying butterflies too; performance mode stops everything.")
+                        .arg(Lis.foundCount).arg(Lis.eggs.length)
+                }
+                TextButton {
+                    text: qsTr("Start the journal over (forget found photos and texts)")
+                    onClicked: Lis.resetJournal()
+                }
+            }
+        }
+
         // the logins: who is signed in, the library's and playback's state,
         // connecting them again, and logging out
         Page {

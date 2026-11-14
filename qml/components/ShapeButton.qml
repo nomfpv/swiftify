@@ -62,6 +62,8 @@ T.AbstractButton {
         MaterialShape {
             readonly property real room: Math.round(parent.width * 0.16)
 
+            // the life is strange theme rings it by hand instead
+            visible: !Lis.active
             anchors.fill: parent
             anchors.margins: -room
             extent: parent.width / Math.max(1, parent.width + 2 * room)
@@ -74,6 +76,30 @@ T.AbstractButton {
             Behavior on color {
                 ElementMoveFastColor {}
             }
+        }
+
+        // under the life is strange theme, the shape's colour as ink: a
+        // circle drawn by hand, a dab of highlighter inside on hover
+        Rectangle {
+            visible: Lis.active
+            anchors.centerIn: parent
+            width: parent.width * 0.8
+            height: width
+            radius: width / 2
+            color: Qt.alpha("#f3d93b", root.hovered ? (Lis.dark ? 0.22 : 0.5) : 0)
+
+            Behavior on color {
+                ElementMoveFastColor {}
+            }
+        }
+        LisSketchCircle {
+            visible: Lis.active
+            anchors.fill: parent
+            anchors.margins: -2
+            color: root.color
+            strokeWidth: 2
+            boiling: root.hovered || root.morphed
+            seed: Math.round(root.width)
         }
     }
 

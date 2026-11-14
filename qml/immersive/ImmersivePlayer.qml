@@ -36,6 +36,8 @@ FocusScope {
     readonly property bool lyricsAvailable: Player.loadingLyrics || (Player.hasLyrics && Player.lyrics.count > 0)
     /// the switch's segments, in order; "" is the artwork alone
     readonly property list<string> panels: ["", "lyrics", "queue", "sleep", "audio"]
+    /// under the life is strange theme, the player can be max's open journal
+    readonly property bool journal: Lis.active && Lis.store.journalPlayer
 
     /// what the layout makes room for beside the artwork
     property string panel
@@ -343,7 +345,17 @@ FocusScope {
     LiquidBackdrop {
         id: backdrop
         anchors.fill: parent
-        shown: root.visible
+        visible: !Lis.active
+        shown: root.visible && !Lis.active
+    }
+
+    // arcadia bay, painted, under the life is strange theme
+    Loader {
+        anchors.fill: parent
+        active: Lis.active
+        sourceComponent: LisImmersiveBackdrop {
+            shown: root.visible
+        }
     }
 
     HoverHandler {
@@ -462,9 +474,22 @@ FocusScope {
             onClicked: root.toggleDistractionFree()
         }
 
+        // the journal's tabs, under the life is strange theme
+        // in the switcher's place, level with the buttons on the left
+        LisJournalTabs {
+            visible: Lis.active
+            anchors.right: parent.right
+            anchors.rightMargin: 24
+            anchors.verticalCenter: switcher.verticalCenter
+            panel: root.panel
+            lyricsAvailable: root.lyricsAvailable
+            onChosen: (next) => root.swapPanel(next, true)
+        }
+
         SegmentedControl {
             id: switcher
             objectName: "immersiveSwitcher"
+            visible: !Lis.active
             anchors.right: parent.right
             anchors.rightMargin: 24
             y: Math.max(18, (Settings.windowControlsOnRight ? root.titleBarInset : 0) + 6)
@@ -513,9 +538,24 @@ FocusScope {
         width: parent.width
         height: immersiveLayout.contentHeight
 
+        // lyrics and the queue on a page of the journal's black paper, under
+        // the life is strange theme
+        LisLinedPaper {
+            visible: Lis.active && !root.journal && panelHost.visible
+                     && (root.shownPanel === "lyrics" || root.shownPanel === "queue")
+            x: panelHost.x - 22
+            y: panelHost.y - 16
+            width: panelHost.width + 44
+            height: panelHost.height + 32
+            opacity: panelHost.opacity * 0.92
+            dark: true
+            marginX: 18
+        }
+
         ImmersiveNowPlaying {
             id: nowPlaying
             objectName: "immersiveNowPlaying"
+            visible: !root.journal
             Reveal.shown: Player.hasSong && !root.panelOnly
             layout: immersiveLayout
             metadataWidth: Math.min(root.metadataWidth, root.nowPlayingWidth)
@@ -540,7 +580,7 @@ FocusScope {
         Loader {
             id: panelHost
             objectName: "immersivePanel"
-            visible: Player.hasSong && root.shownPanel.length > 0 && opacity > 0
+            visible: Player.hasSong && root.shownPanel.length > 0 && opacity > 0 && !root.journal
             x: root.panelX + root.panelShift * root.panelSlide
             width: root.panelWidth
             height: root.panelHeight
@@ -605,6 +645,15 @@ FocusScope {
         }
     }
 
+    // max's open journal, in place of all the above (life is strange theme)
+    Loader {
+        y: topBar.height
+        width: parent.width
+        height: parent.height - topBar.height
+        active: root.journal && Player.hasSong
+        sourceComponent: LisJournalPlayer {}
+    }
+
     // --- spectrum ------------------------------------------------------------------
 
     SpectrumView {
@@ -618,8 +667,10 @@ FocusScope {
         wave: Settings.visualizerShape === "wave"
         continuous: Settings.continuousVisualizer
         sensitivity: Settings.visualizerSensitivity
-        active: Player.playing && root.showsSpectrum
-        opacity: !root.showsSpectrum ? 0 : (root.usesPanelLayout ? 0.74 : 1)
+        active: Player.playing && root.showsSpectrum && !root.journal
+        opacity: !root.showsSpectrum || root.journal ? 0 : (root.usesPanelLayout ? 0.74 : 1)
+        // the journal's watercolours, under the life is strange theme
+        barColors: Lis.active ? ["#4fb3ff", "#c56cf0", "#f08fc0", "#7ad7e6"] : []
 
         Behavior on opacity {
             NumberAnimation { duration: Appearance.duration(240); easing.type: Easing.OutQuad }

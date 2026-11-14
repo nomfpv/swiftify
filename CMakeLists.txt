@@ -261,6 +261,9 @@ set_source_files_properties(${SWIFTIFY_SINGLETONS} PROPERTIES QT_QML_SINGLETON_T
 
 file(GLOB SWIFTIFY_SHADERS CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
     shaders/*.frag shaders/*.vert)
+# the life is strange theme's pictures and max's handwriting
+file(GLOB SWIFTIFY_LIS_RESOURCES CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+    resources/lis/*)
 
 qt_add_library(swiftify_app STATIC)
 qt_add_resources(swiftify_app "swiftify_translations"
@@ -272,7 +275,7 @@ qt_add_qml_module(swiftify_app
     VERSION 0.26.6
     SOURCES ${SWIFTIFY_SOURCES}
     QML_FILES ${SWIFTIFY_QML}
-    RESOURCES resources/swiftify-icon.png resources/cameo.png
+    RESOURCES resources/swiftify-icon.png resources/cameo.png ${SWIFTIFY_LIS_RESOURCES}
     DEPENDENCIES QtQuick)
 # BATCHABLE: the spectrum's material can be merged into the scene graph's
 # batches, which needs the extra vertex input qsb adds for it.

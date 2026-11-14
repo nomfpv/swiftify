@@ -66,6 +66,14 @@ Flickable {
         count: 5
     }
 
+    // the day's objective, stuck to the corner of the page (life is strange)
+    LisObjective {
+        visible: Lis.active && root.width > 620
+        x: root.width - width - root.margin
+        y: 20
+        z: 3
+    }
+
     Column {
         id: column
         y: 24
@@ -76,11 +84,12 @@ Flickable {
             x: root.margin
             spacing: 6
 
+            // under the life is strange theme, a page of max's journal
             TitleText {
-                text: "Swiftify"
+                text: Lis.active ? qsTr("Hey dear Diary,") : "Swiftify"
                 font.pixelSize: Appearance.fontSize.display
-                font.weight: Font.Bold
-                font.letterSpacing: -0.8
+                font.weight: Lis.active ? Font.Medium : Font.Bold
+                font.letterSpacing: Lis.active ? 0 : -0.8
             }
             // a greeting for the time of day, on a shape to match it
             Row {
@@ -103,8 +112,12 @@ Flickable {
                 }
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: [qsTr("Good morning"), qsTr("Good afternoon"), qsTr("Good evening"), qsTr("Up late...")][greeting.part]
-                          + "."
+                    text: Lis.active
+                          ? Qt.formatDate(Lis.today(), App.demo ? "dddd, MMMM d" : "MMMM d") + " - "
+                            + [qsTr("rise and shine, Max."), qsTr("hella busy afternoon."),
+                               qsTr("golden hour at the lighthouse."), qsTr("up late again, Max...")][greeting.part]
+                          : [qsTr("Good morning"), qsTr("Good afternoon"), qsTr("Good evening"), qsTr("Up late...")][greeting.part]
+                            + "."
                     color: Appearance.colors.onSurfaceVariant
                 }
 
@@ -140,9 +153,11 @@ Flickable {
             height: stacked ? spotlightArt.height + spotlightDetails.implicitHeight + 3 * inset
                             : Math.max(spotlightArt.height, spotlightDetails.implicitHeight) + 2 * inset
             Reveal.shown: root.hasSpotlight && !(Library.loadingHome && Library.recentlyPlayed.count === 0)
+            // under the life is strange theme, an entry written straight on
+            // the journal's page, its photo taped in
             radius: 22
-            color: Appearance.colors.surfaceContainerLow
-            border.width: 0.75
+            color: Lis.active ? "transparent" : Appearance.colors.surfaceContainerLow
+            border.width: Lis.active ? 0 : 0.75
             border.color: Qt.rgba(1, 1, 1, 0.09)
 
             TapHandler {
@@ -193,6 +208,7 @@ Flickable {
                 saturation: 0.2
                 maskEnabled: true
                 maskSource: spotlightMask
+                visible: !Lis.active
                 opacity: Appearance.colors.dark ? 0.42 : 0.3
             }
 
@@ -205,6 +221,7 @@ Flickable {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 12
                 height: 10
+                visible: !Lis.active
                 color: Qt.alpha(Appearance.colors.primary, 0.45)
                 phaseRate: root.spotlightIsCurrent ? 4 : 0
             }
@@ -215,8 +232,30 @@ Flickable {
                 y: spotlight.inset
                 width: spotlight.stacked ? Math.min(144, spotlight.width * 0.4) : 176
                 height: width
+                rotation: Lis.active ? Lis.tilt(root.spotlightSong.uri, 3) : 0
+
+                Rectangle {
+                    visible: Lis.active
+                    x: -8
+                    y: -8
+                    width: parent.width + 16
+                    height: parent.height + 34
+                    radius: 2
+                    color: Lis.dark ? "#e8e3d8" : "#fcf9f2"
+                }
+                Image {
+                    visible: Lis.active
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -18
+                    width: parent.width * 0.5
+                    height: width * 0.19
+                    rotation: -4
+                    z: 2
+                    source: Lis.asset("tape.png")
+                }
 
                 ArtworkGlow {
+                    visible: !Lis.active
                     anchors.fill: parent
                     source: root.spotlightSong.artworkUrl
                     intensity: 0.22
@@ -240,10 +279,13 @@ Flickable {
                 StyledText {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: root.spotlightIsCurrent && Player.playing ? qsTr("NOW PLAYING") : qsTr("CONTINUE LISTENING")
-                    font.pixelSize: parent.width < 180 ? Appearance.fontSize.smallest : Appearance.fontSize.smaller
-                    font.weight: Font.Bold
-                    font.letterSpacing: 0.7
+                    text: Lis.active ? (root.spotlightIsCurrent && Player.playing ? qsTr("Listening to this right now...")
+                                                                                  : qsTr("Where I left off..."))
+                         : root.spotlightIsCurrent && Player.playing ? qsTr("NOW PLAYING") : qsTr("CONTINUE LISTENING")
+                    font.pixelSize: Lis.active ? Appearance.fontSize.normal
+                                  : parent.width < 180 ? Appearance.fontSize.smallest : Appearance.fontSize.smaller
+                    font.weight: Lis.active ? Font.Normal : Font.Bold
+                    font.letterSpacing: Lis.active ? 0 : 0.7
                     color: Appearance.colors.primary
                 }
                 // one line, however long the name: the card keeps its shape

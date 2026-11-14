@@ -486,9 +486,13 @@ void Settings::setThemeSource(const QString &raw)
     if (value.isEmpty() || m_themeSource == value) {
         return;
     }
+    const bool hadShapes = !noShapes();
     m_themeSource = value;
     m_store.setValue(QStringLiteral("themeSource"), value);
     emit themeSourceChanged();
+    if (hadShapes == noShapes()) {
+        emit noShapesChanged();
+    }
 }
 
 void Settings::setThemeMode(const QString &raw)

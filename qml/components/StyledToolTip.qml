@@ -18,6 +18,7 @@
 
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Templates as T
 import Swiftify
 
@@ -54,13 +55,39 @@ T.ToolTip {
 
     contentItem: StyledText {
         text: root.text
-        color: Appearance.colors.onTooltip
-        font.pixelSize: Appearance.fontSize.smaller
+        color: Lis.active ? "#f2efe8" : Appearance.colors.onTooltip
+        font.pixelSize: Lis.active ? Appearance.fontSize.small : Appearance.fontSize.smaller
         wrapMode: Text.Wrap
     }
 
-    background: Rectangle {
-        radius: Appearance.rounding.verySmall
-        color: Appearance.colors.tooltip
+    // under the life is strange theme, the game's prompts: chalk handwriting
+    // on a scrap of the journal's black cover, a chalk arrow pointing down at
+    // what it names
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            radius: Lis.active ? 2 : Appearance.rounding.verySmall
+            rotation: Lis.active ? -1.2 : 0
+            color: Lis.active ? "#1c1c1f" : Appearance.colors.tooltip
+            antialiasing: true
+        }
+
+        Image {
+            visible: Lis.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.bottom
+            anchors.topMargin: -3
+            width: 13
+            height: 13
+            rotation: 90
+            source: Lis.asset("chalk_arrow.png")
+            smooth: true
+            mipmap: true
+            // chalk on the black cover, pencil on the pages
+            layer.enabled: !Lis.dark
+            layer.effect: MultiEffect {
+                brightness: -0.85
+            }
+        }
     }
 }

@@ -44,6 +44,10 @@ RippleButton {
     /// toggle buttons show an unselected container until toggled
     property bool toggleable: false
     property color iconColor: {
+        // ink on the page, under the life is strange theme: nothing is filled
+        if (Lis.active) {
+            return toggled || variant === IconButton.Filled ? scheme.primary : scheme.onSurfaceVariant
+        }
         switch (variant) {
         case IconButton.Filled:
             return toggled || !toggleable ? scheme.onPrimary : scheme.primary

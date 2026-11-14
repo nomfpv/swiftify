@@ -238,6 +238,13 @@ signals:
     void playedFromSearch(const swiftify::Song &song);
     /// state the system media session reflects changed
     void mediaStateChanged();
+    /// time went backwards at the listener's hand: a restart, the song
+    /// before, or a seek back
+    void rewound();
+    /// the queue played to its end
+    void queueFinished();
+    /// asked to go back with nothing before
+    void rewindRefused();
 
 private:
     void beginPlayback(const Song &song, const QList<Song> &queue, bool fromSearch);

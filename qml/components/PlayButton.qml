@@ -27,7 +27,8 @@ ShapeButton {
     id: root
 
     property bool playing: Player.playing
-    property color iconColor: Appearance.colors.onPrimary
+    // in ink, inside its ring, under the life is strange theme
+    property color iconColor: Lis.active ? root.color : Appearance.colors.onPrimary
     property real iconSize: Math.round(width * 0.52)
 
     shape: "softCookie"

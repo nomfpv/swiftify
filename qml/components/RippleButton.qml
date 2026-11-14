@@ -45,6 +45,14 @@ T.AbstractButton {
     /// a press squishes the button and the release springs it back. wide
     /// rows barely move; a small button gives a proper squash.
     property bool bounce: true
+    /// the life is strange theme draws buttons in ink: no fills or ripples,
+    /// a stroke of highlighter on hover, and a circle drawn by hand round
+    /// those material would fill
+    property bool lisInk: Lis.active
+    readonly property bool lisFilled: lisInk && (toggled ? colBackgroundToggled : colBackground).a > 0.01
+    /// a ring suits a button; a filled row is highlighted instead
+    readonly property bool lisRinged: lisFilled && width <= height * 4.5
+    readonly property color lisHighlight: Qt.alpha("#f3d93b", Lis.dark ? 0.2 : 0.45)
 
     signal secondaryClicked(point position)
     signal middleClicked()
@@ -68,8 +76,12 @@ T.AbstractButton {
         id: backgroundRectangle
 
         implicitHeight: 40
-        radius: root.effectiveRadius
+        radius: root.lisInk ? (root.lisRinged ? height / 2 : 3) : root.effectiveRadius
         color: {
+            if (root.lisInk) {
+                return root.hovered || root.down ? root.lisHighlight
+                     : root.lisFilled && !root.lisRinged ? Qt.alpha(root.lisHighlight, root.lisHighlight.a * 0.6) : "transparent"
+            }
             const rest = root.toggled ? root.colBackgroundToggled : root.colBackground
             const hover = root.toggled ? root.colBackgroundToggledHover : root.colBackgroundHover
             return root.hovered ? Appearance.fadeable(hover, rest) : Appearance.fadeable(rest, hover)
@@ -84,8 +96,18 @@ T.AbstractButton {
             ElementMoveFast {}
         }
 
+        LisSketchCircle {
+            visible: root.lisRinged
+            anchors.fill: parent
+            anchors.margins: -2
+            color: root.scheme.primary
+            boiling: root.hovered
+            seed: Math.round(root.width + root.height)
+        }
+
         Ripple {
             id: ripple
+            visible: !root.lisInk
             anchors.fill: parent
             cornerRadius: backgroundRectangle.radius
             color: root.toggled ? root.colRippleToggled : root.colRipple

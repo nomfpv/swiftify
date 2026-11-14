@@ -38,7 +38,7 @@ Item {
     ListView {
         id: list
         anchors.fill: parent
-        anchors.bottomMargin: settingsButton.height + 16
+        anchors.bottomMargin: settingsButton.height + 16 + (journalButton.visible ? journalButton.height + 2 : 0)
         clip: true
         spacing: 2
         model: Settings.allPlaylistsExpanded ? Library.playlists : null
@@ -52,6 +52,39 @@ Item {
             bottomPadding: 2
 
             Item { width: 1; height: 8 }
+
+            // the journal's first page, under the life is strange theme: whose
+            // it is, as max wrote hers inside the cover
+            Column {
+                visible: Lis.active
+                width: parent.width
+                leftPadding: 16
+                bottomPadding: 10
+                spacing: 0
+
+                StyledText {
+                    text: qsTr("This journal belongs to")
+                    font.pixelSize: Appearance.fontSize.smaller
+                    color: Appearance.colors.onSurfaceVariant
+                    rotation: -1.5
+                }
+                StyledText {
+                    width: parent.width - 24
+                    text: Library.profileName.length > 0 ? Library.profileName : qsTr("Max Caulfield")
+                    elide: Text.ElideRight
+                    font.pixelSize: Appearance.fontSize.headline
+                    color: Lis.dark ? "#ffffff" : "#1f3b6e"
+                    rotation: -2.5
+                }
+                StyledText {
+                    topPadding: 6
+                    text: qsTr("If found, please return. No peeking!")
+                    font.pixelSize: Appearance.fontSize.smallest
+                    color: Appearance.colors.onSurfaceVariant
+                    opacity: 0.8
+                    rotation: -1
+                }
+            }
 
             NavigationItem {
                 width: parent.width
@@ -330,6 +363,30 @@ Item {
                 destructive: true
                 onTriggered: UiState.deletePlaylistRequested(root.menuPlaylist)
             }
+        }
+    }
+
+    // max's journal, above the settings, under the life is strange theme:
+    // the optional photos found, the texts received, the objectives
+    NavigationItem {
+        id: journalButton
+        visible: Lis.active
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: settingsButton.top
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        anchors.bottomMargin: 2
+        text: qsTr("Max's Journal")
+        symbol: "auto_stories"
+        selected: Lis.journalOpen
+        onClicked: Lis.journalOpen = true
+
+        trailing: StyledText {
+            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+            text: Lis.foundCount + "/" + Lis.eggs.length
+            font.pixelSize: Appearance.fontSize.smaller
+            color: Appearance.colors.onSurfaceVariant
         }
     }
 

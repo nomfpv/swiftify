@@ -44,6 +44,10 @@ RippleButton {
     /// a burst of shapes when clicked (UiState.burst): play, pin, ...
     property string burst
     property color labelColor: {
+        // ink on the page, under the life is strange theme
+        if (Lis.active) {
+            return variant === TextButton.Tonal ? scheme.onSurface : scheme.primary
+        }
         switch (variant) {
         case TextButton.Filled: return scheme.onPrimary
         case TextButton.Tonal: return scheme.onSecondaryContainer
@@ -87,7 +91,7 @@ RippleButton {
     WavyPill {
         anchors.fill: parent
         z: -1
-        visible: root.wavy && !root.iconOnly
+        visible: root.wavy && !root.iconOnly && !Lis.active
         hovered: root.hovered
         pressed: root.down
         color: root.down ? root.colRipple : (root.hovered ? root.colBackgroundHover : root.colBackground)

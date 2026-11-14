@@ -90,7 +90,7 @@ Item {
     }
 
     Repeater {
-        model: Settings.noShapes ? 0 : root.count
+        model: Settings.noShapes || Lis.active ? 0 : root.count
 
         MaterialShape {
             id: sticker
@@ -108,6 +108,40 @@ Item {
             spinAngle: spec.angle
             spinRate: Appearance.reduceMotion ? 0 : spec.pace
             parentClipRadius: root.clipRadius
+        }
+    }
+
+    // under the life is strange theme, what max stuck in her journal: stamps,
+    // tickets, notes and photos, each at a slant, swaying a touch
+    Repeater {
+        model: Lis.active && Lis.store.stickers ? root.count : 0
+
+        Image {
+            id: journalSticker
+
+            required property int index
+            readonly property var spec: root.layout[index]
+
+            width: spec.size * 0.95
+            height: spec.size * 0.95
+            x: spec.x * root.width - width / 2
+            y: Math.max(-height * 0.3, Math.min(root.height - height * 0.7, spec.y * root.height - height / 2))
+            source: Lis.asset(Lis.stickers[Math.floor(spec.angle / 360 * Lis.stickers.length) % Lis.stickers.length])
+            sourceSize: Qt.size(width * 2, height * 2)
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            smooth: true
+            mipmap: true
+            opacity: (Lis.dark ? 0.62 : 0.9) * Math.min(1, root.strength)
+            rotation: (spec.angle % 36) - 18 + sway
+
+            property real sway: 0
+            SequentialAnimation on sway {
+                running: Lis.ambient && journalSticker.visible
+                loops: Animation.Infinite
+                NumberAnimation { to: 2.2; duration: 2600 + journalSticker.index * 380; easing.type: Easing.InOutSine }
+                NumberAnimation { to: -2.2; duration: 2600 + journalSticker.index * 380; easing.type: Easing.InOutSine }
+            }
         }
     }
 }

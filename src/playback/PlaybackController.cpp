@@ -1096,7 +1096,11 @@ void PlaybackController::skipBackward()
         seek(0);
         return;
     }
-    stepBack();
+    if (stepBack()) {
+        emit rewound();
+    } else {
+        emit rewindRefused();
+    }
 }
 
 void PlaybackController::skipToPreviousSong()
@@ -1104,7 +1108,11 @@ void PlaybackController::skipToPreviousSong()
     if (m_remote && m_core->skipRemote(false)) {
         return;
     }
-    stepBack();
+    if (stepBack()) {
+        emit rewound();
+    } else {
+        emit rewindRefused();
+    }
 }
 
 bool PlaybackController::advanceToNext(quint32 crossfadeDurationMs, bool recordHistory)
@@ -1204,11 +1212,16 @@ void PlaybackController::seek(int requestedMs)
     if (m_durationMs > 0) {
         positionMs = std::min(positionMs, m_durationMs);
     }
+    // more than a nudge back: a rewind
+    const bool backwards = qint64(positionMs) + 1500 < qint64(m_livePositionMs);
     if (m_restoredPlayback) {
         m_resumePositionMs = positionMs;
         setLivePosition(positionMs);
         schedulePlaybackSave();
         syncMediaSession();
+        if (backwards) {
+            emit rewound();
+        }
         return;
     }
     try {
@@ -1227,6 +1240,9 @@ void PlaybackController::seek(int requestedMs)
         }
         syncMediaSession();
         schedulePlaybackSave();
+        if (backwards) {
+            emit rewound();
+        }
     } catch (const SpotifyError &error) {
         reportError(QStringLiteral("Seeking playback"), error.message());
     }
@@ -1435,6 +1451,7 @@ void PlaybackController::handleEndOfTrack()
     setPlaying(false);
     setStatus(QStringLiteral("Finished"));
     syncMediaSession();
+    emit queueFinished();
 }
 
 // --- lyrics -------------------------------------------------------------------------

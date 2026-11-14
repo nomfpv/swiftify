@@ -62,8 +62,16 @@ class AppController : public QObject {
     Q_PROPERTY(bool quitting READ isQuitting NOTIFY quittingChanged FINAL)
     /// the clock what turns with the music follows (UiState sets its speed)
     Q_PROPERTY(swiftify::AmbientClock *spinClock READ spinClock CONSTANT FINAL)
+    /// started to film a demo (SWIFTIFY_DEMO): settings of its own, a library
+    /// of life is strange's soundtrack, and a tour that plays itself
+    Q_PROPERTY(bool demo READ isDemo CONSTANT FINAL)
+    /// what the demo films: "score" plays only the soundtrack
+    Q_PROPERTY(QString demoMode READ demoMode CONSTANT FINAL)
 
 public:
+    static bool isDemo() { return qEnvironmentVariableIsSet("SWIFTIFY_DEMO"); }
+    static QString demoMode() { return qEnvironmentVariable("SWIFTIFY_DEMO"); }
+
     /// no default argument: qml builds a singleton with a default constructor
     /// in preference to create(), and would end up with an instance of its own
     explicit AppController(QObject *parent);

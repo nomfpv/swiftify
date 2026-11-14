@@ -49,6 +49,7 @@ Item {
     SoftShadow {
         anchors.fill: surface
         radius: surface.radius
+        rotation: surface.rotation
         blur: 18
         offset: Qt.vector2d(0, 6)
         color: Qt.rgba(0, 0, 0, 0.2)
@@ -66,10 +67,45 @@ Item {
             hoverEnabled: true
             onWheel: (wheel) => wheel.accepted = true
         }
-        radius: 20
-        color: root.scheme.surfaceContainerHigh
-        border.width: 1
+        // under the life is strange theme, a strip of the journal's paper
+        // (or its black cover) taped down at both ends
+        radius: Lis.active ? 3 : 20
+        rotation: Lis.active ? -0.5 : 0
+        antialiasing: true
+        color: Lis.active ? (Lis.dark ? "#1e1e21" : "#f6efdf") : root.scheme.surfaceContainerHigh
+        border.width: Lis.active ? 0 : 1
         border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g, root.scheme.outlineVariant.b, 0.4)
+
+        Image {
+            anchors.fill: parent
+            visible: Lis.active && !Lis.dark
+            source: Lis.asset("parchment.jpg")
+            fillMode: Image.PreserveAspectCrop
+            opacity: 0.35
+        }
+    }
+
+    Image {
+        visible: Lis.active
+        z: 4
+        x: -width * 0.35
+        anchors.verticalCenter: parent.verticalCenter
+        width: 64
+        height: 14
+        rotation: -62
+        source: Lis.asset("tape.png")
+        opacity: 0.9
+    }
+    Image {
+        visible: Lis.active
+        z: 4
+        x: parent.width - width * 0.65
+        anchors.verticalCenter: parent.verticalCenter
+        width: 64
+        height: 14
+        rotation: 58
+        source: Lis.asset("tape.png")
+        opacity: 0.9
     }
 
     Row {
@@ -116,10 +152,22 @@ Item {
             implicitWidth: root.tiny ? 36 : (root.compact ? 40 : 44)
             implicitHeight: implicitWidth
             enabled: Player.hasSong
-            color: root.scheme.primary
-            hoverColor: root.scheme.primaryHover
-            iconColor: root.scheme.onPrimary
+            // under the life is strange theme, the glyph in ink inside a
+            // circle drawn by hand
+            color: Lis.active ? "transparent" : root.scheme.primary
+            hoverColor: Lis.active ? Qt.alpha(root.scheme.onSurface, 0.08) : root.scheme.primaryHover
+            iconColor: Lis.active ? root.scheme.onSurface : root.scheme.onPrimary
             onClicked: Player.togglePlayback()
+
+            LisSketchCircle {
+                visible: Lis.active
+                anchors.centerIn: parent
+                width: parent.width + 4
+                height: parent.height + 2
+                color: root.scheme.onSurface
+                boiling: Player.playing
+                seed: 3
+            }
         }
 
         TransportButton {
@@ -214,9 +262,24 @@ Item {
                 color: Qt.rgba(0, 0, 0, artHover.hovered ? 0.22 : 0)
             }
 
+            // a little polaroid under the life is strange theme
+            Rectangle {
+                visible: Lis.active
+                x: -3
+                y: -3
+                width: parent.width + 6
+                height: parent.height + 11
+                radius: 1
+                rotation: -3
+                color: "#fbf8f1"
+                border.width: Lis.dark ? 0 : 1
+                border.color: Qt.rgba(0, 0, 0, 0.08)
+            }
+
             ArtworkImage {
                 anchors.fill: parent
-                radius: Appearance.sizes.smallArtworkRadius
+                radius: Lis.active ? 1 : Appearance.sizes.smallArtworkRadius
+                rotation: Lis.active ? -3 : 0
                 source: Player.currentSong.artworkUrl
                 crossfade: true
             }

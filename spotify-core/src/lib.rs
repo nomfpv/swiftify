@@ -49,6 +49,7 @@ pub mod live_input;
 pub mod local;
 mod output;
 mod playlist;
+mod radio;
 mod spectrum;
 #[cfg(target_os = "windows")]
 mod windows_priority;
@@ -1166,6 +1167,23 @@ impl SpotifyCore {
     /// the web api's top tracks response, which spotify took away
     pub async fn artist_top_tracks_json(&self, artist_uri: String) -> Result<String, String> {
         artist::artist_top_tracks_json(&self.session()?, &artist_uri).await
+    }
+
+    /// songs to go on with after the queue, as spotify's autoplay picks them,
+    /// shaped like the top tracks response. `recent_uris` is the songs that
+    /// played last, oldest first, one per line
+    pub async fn radio_tracks_json(
+        &self,
+        seed_uri: String,
+        recent_uris: String,
+    ) -> Result<String, String> {
+        let recent: Vec<String> = recent_uris
+            .lines()
+            .map(str::trim)
+            .filter(|uri| !uri.is_empty())
+            .map(str::to_owned)
+            .collect();
+        radio::radio_tracks_json(&self.session()?, &seed_uri, &recent).await
     }
 
     pub fn spectrum_levels(&self) -> Vec<f32> {

@@ -473,6 +473,13 @@ async_call!(
         core.artist_top_tracks_json(artist_uri).await
     }
 );
+async_call!(
+    /// completes with songs to go on with after the queue as json, as
+    /// spotify's autoplay picks them.
+    swiftify_core_radio_tracks_json(seed_uri, recent_uris) => |core| {
+        core.radio_tracks_json(seed_uri, recent_uris).await
+    }
+);
 
 /// what a music file's tags say, as json (crate::local::LocalTags), or null
 /// with `*error` set. an embedded cover is written into `artwork_dir`. it

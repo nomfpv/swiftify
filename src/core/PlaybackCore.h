@@ -66,6 +66,10 @@ public:
     /// an artist's top songs read through the session, shaped like the web
     /// api's top tracks response, which spotify took away
     virtual QCoro::Task<QString> artistTopTracksJson(QString artistUri) = 0;
+    /// songs to go on with once the queue runs out, as spotify's autoplay
+    /// picks them for `seedUri`, shaped like the top tracks response.
+    /// `recentUris` is what played last, oldest first, and is left out
+    virtual QCoro::Task<QString> radioTracksJson(QString seedUri, QStringList recentUris) = 0;
 
     virtual void play() = 0;
     virtual void pause() = 0;

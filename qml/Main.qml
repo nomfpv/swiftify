@@ -1014,6 +1014,20 @@ ApplicationWindow {
     Shortcut { sequences: ["Ctrl+-"]; onActivated: window.setZoom(window.zoom - window.zoomStep) }
     Shortcut { sequence: "Ctrl+0"; onActivated: window.setZoom(1) }
 
+    // the playing song's edits, behind the immersive player
+    Shortcut {
+        sequence: "Ctrl+E"
+        enabled: Edits.available
+        onActivated: {
+            if (UiState.immersiveOpen && UiState.editsShown) {
+                UiState.editsShown = false
+            } else {
+                UiState.editsShown = true
+                UiState.immersiveOpen = true
+            }
+        }
+    }
+
     // a demo's tour, over everything (App.demo)
     Loader {
         anchors.fill: parent

@@ -342,19 +342,39 @@ FocusScope {
         circular: Settings.visualizersEnabled && Settings.immersiveVisualizer && Settings.circularVisualizer
     }
 
+    /// the edits cover the whole player, so what is under them can rest
+    readonly property bool editsCover: Edits.available && UiState.editsShown && Edits.count > 0
+
     LiquidBackdrop {
         id: backdrop
         anchors.fill: parent
-        visible: !Lis.active
-        shown: root.visible && !Lis.active
+        visible: !Lis.active && !root.editsCover
+        shown: root.visible && !Lis.active && !root.editsCover
     }
 
     // arcadia bay, painted, under the life is strange theme
     Loader {
         anchors.fill: parent
+        visible: !root.editsCover
         active: Lis.active
         sourceComponent: LisImmersiveBackdrop {
             shown: root.visible
+        }
+    }
+
+    // the playing song's fan edits, in time with it, over either. by its
+    // file rather than its type, so qt multimedia and ffmpeg are loaded
+    // only once it is shown, never for a player without edits
+    Loader {
+        id: editBackdrop
+        anchors.fill: parent
+        active: Edits.available && UiState.editsShown
+        source: "EditBackdrop.qml"
+        Binding {
+            target: editBackdrop.item
+            property: "shown"
+            value: root.visible && Edits.count > 0
+            when: editBackdrop.item !== null
         }
     }
 
@@ -472,6 +492,26 @@ FocusScope {
             backgroundItem.border.color: Qt.rgba(1, 1, 1, 0.14)
             tooltip: root.distractionFree ? qsTr("Exit Fullscreen") : qsTr("Fullscreen")
             onClicked: root.toggleDistractionFree()
+        }
+
+        IconButton {
+            anchors.left: immersiveDistractionFree.right
+            anchors.leftMargin: 8
+            y: immersiveClose.y
+            visible: Edits.available
+            opacity: Edits.count > 0 || UiState.editsShown ? 1 : 0.4
+            scheme: root.scheme
+            symbol: "local_fire_department"
+            size: 34
+            iconSize: 18
+            iconColor: "white"
+            colBackground: UiState.editsShown ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(1, 1, 1, 0.12)
+            colBackgroundHover: Qt.rgba(1, 1, 1, 0.2)
+            colRipple: Qt.rgba(1, 1, 1, 0.24)
+            backgroundItem.border.width: 1
+            backgroundItem.border.color: Qt.rgba(1, 1, 1, 0.14)
+            tooltip: (UiState.editsShown ? qsTr("Hide edits") : qsTr("Show edits")) + (Edits.status.length > 0 ? " · " + Edits.status : "")
+            onClicked: UiState.editsShown = !UiState.editsShown
         }
 
         // the journal's tabs, under the life is strange theme

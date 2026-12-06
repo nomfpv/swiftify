@@ -52,6 +52,8 @@ class Settings : public QObject {
     Q_PROPERTY(bool normalizeVolume READ normalizeVolume WRITE setNormalizeVolume NOTIFY normalizeVolumeChanged FINAL)
     Q_PROPERTY(bool crossfadeEnabled READ crossfadeEnabled WRITE setCrossfadeEnabled NOTIFY crossfadeEnabledChanged FINAL)
     Q_PROPERTY(bool autoplayEnabled READ autoplayEnabled WRITE setAutoplayEnabled NOTIFY autoplayEnabledChanged FINAL)
+    Q_PROPERTY(bool songEditsEnabled READ songEditsEnabled WRITE setSongEditsEnabled NOTIFY songEditsEnabledChanged FINAL)
+    Q_PROPERTY(QString songEditsDirectory READ songEditsDirectory CONSTANT FINAL)
     Q_PROPERTY(int crossfadeDurationSeconds READ crossfadeDurationSeconds WRITE setCrossfadeDurationSeconds NOTIFY crossfadeDurationSecondsChanged FINAL)
     /// how much of the songs streamed is kept, so playing one again needs no
     /// download: 500, 1000 or 2000 megabytes
@@ -152,6 +154,13 @@ public:
     /// once the queue runs out, similar songs keep playing, as in spotify
     bool autoplayEnabled() const { return m_autoplayEnabled; }
     void setAutoplayEnabled(bool value);
+    /// fan edits of the playing song, from youtube, with its lyrics over them
+    bool songEditsEnabled() const { return m_songEditsEnabled; }
+    void setSongEditsEnabled(bool value);
+    /// where they are kept while their song plays; read at start
+    QString songEditsDirectory() const { return m_songEditsDirectory; }
+    /// yt-dlp's --cookies-from-browser; empty finds floorp's or firefox's
+    QString songEditsCookies() const { return m_songEditsCookies; }
     int crossfadeDurationSeconds() const { return m_crossfadeDurationSeconds; }
     void setCrossfadeDurationSeconds(int value);
     /// animate the immersive background with the music
@@ -242,6 +251,7 @@ signals:
     void normalizeVolumeChanged();
     void crossfadeEnabledChanged();
     void autoplayEnabledChanged();
+    void songEditsEnabledChanged();
     void crossfadeDurationSecondsChanged();
     void songCacheMegabytesChanged();
     void livingBackdropChanged();
@@ -290,6 +300,9 @@ private:
     bool m_normalizeVolume = false;
     bool m_crossfadeEnabled = false;
     bool m_autoplayEnabled = true;
+    bool m_songEditsEnabled = true;
+    QString m_songEditsDirectory = QStringLiteral("D:/SwiftifyEdits");
+    QString m_songEditsCookies;
     int m_crossfadeDurationSeconds = 5;
     int m_songCacheMegabytes = 1000;
     bool m_livingBackdrop = true;

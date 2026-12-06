@@ -244,6 +244,20 @@ Item {
             }
 
             ContentSection {
+                title: qsTr("Edits")
+                symbol: "local_fire_department"
+
+                ConfigSwitch {
+                    text: qsTr("Find fan edits of every song as it plays")
+                    checked: Settings.songEditsEnabled
+                    onToggledTo: (checked) => Settings.songEditsEnabled = checked
+                }
+                NoteText {
+                    text: qsTr("from youtube, synced to the song. the videos are kept in %1, only while their song plays; right click 🔥 to switch this off").arg(Settings.songEditsDirectory)
+                }
+            }
+
+            ContentSection {
                 title: qsTr("Sleep Timer")
                 symbol: "bedtime"
 

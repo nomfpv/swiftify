@@ -147,6 +147,9 @@ void Settings::load()
     m_normalizeVolume = stored<bool>(m_store, "normalizeVolume", m_normalizeVolume);
     m_crossfadeEnabled = stored<bool>(m_store, "crossfadeEnabled", m_crossfadeEnabled);
     m_autoplayEnabled = stored<bool>(m_store, "autoplayEnabled", m_autoplayEnabled);
+    m_songEditsEnabled = stored<bool>(m_store, "songEditsEnabled", m_songEditsEnabled);
+    m_songEditsDirectory = stored<QString>(m_store, "songEditsDirectory", m_songEditsDirectory);
+    m_songEditsCookies = stored<QString>(m_store, "songEditsCookies", m_songEditsCookies);
     m_crossfadeDurationSeconds = std::clamp(
         stored<int>(m_store, "crossfadeDurationSeconds", m_crossfadeDurationSeconds), 1, 12);
     m_livingBackdrop = stored<bool>(m_store, "livingBackdrop", m_livingBackdrop);
@@ -364,6 +367,16 @@ void Settings::setAutoplayEnabled(bool value)
     m_autoplayEnabled = value;
     m_store.setValue(QStringLiteral("autoplayEnabled"), value);
     emit autoplayEnabledChanged();
+}
+
+void Settings::setSongEditsEnabled(bool value)
+{
+    if (m_songEditsEnabled == value) {
+        return;
+    }
+    m_songEditsEnabled = value;
+    m_store.setValue(QStringLiteral("songEditsEnabled"), value);
+    emit songEditsEnabledChanged();
 }
 
 void Settings::setCrossfadeDurationSeconds(int raw)

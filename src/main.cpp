@@ -27,6 +27,7 @@
 #include "artwork/ArtworkCache.h"
 #include "audio/AudioShaping.h"
 #include "core/RustCore.h"
+#include "edits/EditFinder.h"
 #include "library/LibraryStore.h"
 #include "library/LocalLibrary.h"
 #include "motion/ScrollMomentum.h"
@@ -348,6 +349,7 @@ int main(int argc, char *argv[])
     SpotifySession session(&core, &credentials, &network, &errors);
     PlaybackController player(&core, &session, &settings, &errors);
     DiscordPresence discord(&player, &settings);
+    EditFinder songEdits(&player, &settings);
     LibraryStore library(&session, &settings, &errors);
     library.attachPlayer(&player);
     AudioShaping sound(&core, &settings, &session);

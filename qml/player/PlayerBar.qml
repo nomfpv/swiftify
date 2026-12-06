@@ -511,6 +511,61 @@ Item {
         spacing: root.tiny ? 0 : 6
         z: 3
 
+        // the immersive player with the playing song's fan edits behind
+        // it; it breathes while they are looked for
+        IconButton {
+            id: editsButton
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Edits.available
+            scheme: root.scheme
+            symbol: "local_fire_department"
+            size: root.buttonSize
+            iconSize: root.tiny ? 18 : 20
+            enabled: Edits.count > 0
+            opacity: Edits.count > 0 ? 1 : 0.4
+            tooltip: (Edits.count > 0 ? qsTr("Watch edits") + " · " + Edits.status : Edits.status)
+                     + qsTr(" · right click to turn edits off")
+            onClicked: {
+                UiState.editsShown = true
+                UiState.immersiveOpen = true
+            }
+            // off outright: nothing searched or downloaded until it is
+            // switched on again in Settings → Playback
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: {
+                    UiState.editsShown = false
+                    Settings.songEditsEnabled = false
+                }
+            }
+
+            SequentialAnimation on opacity {
+                running: Edits.searching && Edits.count === 0
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.85; duration: 600; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.3; duration: 600; easing.type: Easing.InOutSine }
+            }
+
+            Rectangle {
+                visible: Edits.count > 0
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.rightMargin: 2
+                anchors.topMargin: 2
+                width: Math.max(16, badge.implicitWidth + 8)
+                height: 16
+                radius: 8
+                color: root.scheme.primary
+                StyledText {
+                    id: badge
+                    anchors.centerIn: parent
+                    text: Edits.count
+                    color: root.scheme.onPrimary
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                }
+            }
+        }
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             scheme: root.scheme

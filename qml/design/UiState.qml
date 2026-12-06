@@ -28,6 +28,8 @@ QtObject {
     id: root
 
     property bool immersiveOpen: false
+    /// the playing song's fan edits play behind the immersive player
+    property bool editsShown: false
 
     /// music plays and the window shows it: what the squiggles and shapes
     /// that turn wait for. the main window sets it.

@@ -2,25 +2,128 @@
 
 <img src="packaging/icons/swiftify-256.png" width="128" alt="swiftify icon">
 
-# Swiftify
+# Swiftify · Life is Strange edition
 
-a spotify player for desktop, built with Qt Quick on top of a Rust core that wraps [librespot](https://github.com/librespot-org/librespot)
+a personal fork of [swiftify-org/swiftify](https://github.com/swiftify-org/swiftify) that turns the player into max's journal,
+plus song edits behind the immersive player and autoplay
 
-[![release](https://img.shields.io/github/v/release/swiftify-org/swiftify?style=for-the-badge&color=6750a4&labelColor=1d1b20)](https://github.com/swiftify-org/swiftify/releases/latest)
-[![downloads](https://img.shields.io/github/downloads/swiftify-org/swiftify/total?style=for-the-badge&color=6750a4&labelColor=1d1b20)](https://github.com/swiftify-org/swiftify/releases)
-[![stars](https://img.shields.io/github/stars/swiftify-org/swiftify?style=for-the-badge&color=6750a4&labelColor=1d1b20)](https://github.com/swiftify-org/swiftify/stargazers)
-[![license](https://img.shields.io/github/license/swiftify-org/swiftify?style=for-the-badge&color=6750a4&labelColor=1d1b20)](LICENSE)
+[![fork of](https://img.shields.io/badge/fork_of-swiftify--org%2Fswiftify-6750a4?style=for-the-badge&logo=github&logoColor=white&labelColor=1d1b20)](https://github.com/swiftify-org/swiftify)
+[![branch](https://img.shields.io/badge/branch-personal-4a90c2?style=for-the-badge&labelColor=1d1b20)](https://github.com/nomfpv/swiftify/tree/personal)
+[![platform](https://img.shields.io/badge/tested_on-windows-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1d1b20)](#build-the-fork)
+[![license](https://img.shields.io/badge/license-GPL--3.0--or--later-6750a4?style=for-the-badge&labelColor=1d1b20)](LICENSE)
 
-[![aur](https://img.shields.io/aur/version/swiftify-bin?style=for-the-badge&logo=archlinux&logoColor=white&label=aur&color=1793d1&labelColor=1d1b20)](https://aur.archlinux.org/packages/swiftify-bin)
-[![copr](https://img.shields.io/badge/copr-shredos%2Fswiftify-51a2da?style=for-the-badge&logo=fedora&logoColor=white&labelColor=1d1b20)](https://copr.fedorainfracloud.org/coprs/shredos/swiftify/)
-[![qt](https://img.shields.io/badge/Qt_Quick-6.10-41cd52?style=for-the-badge&logo=qt&logoColor=white&labelColor=1d1b20)](https://www.qt.io)
-[![rust](https://img.shields.io/badge/core-rust-dea584?style=for-the-badge&logo=rust&logoColor=white&labelColor=1d1b20)](spotify-core)
+**[life is strange theme](#life-is-strange-theme)** · **[edits](#edits)** · **[autoplay](#autoplay)** · **[build](#build-the-fork)** · **[upstream readme](#upstream-readme)**
 
-**[download](https://shredos.dev/#download)** · **[install](#install)** · **[before you start](#before-you-start)** · **[guides](#guides)** · **[build from source](#building-from-source)**
-
-<img src="assets/home.png" alt="swiftify home view">
+<img src="docs/fork/lis-journal.gif" alt="the life is strange theme: the window as max's journal" width="820">
 
 </div>
+
+> [!NOTE]
+> this is not the official swiftify. for releases, packages and support go to
+> [swiftify-org/swiftify](https://github.com/swiftify-org/swiftify). everything here sits on top of upstream
+> and gets rebased onto new releases.
+
+## life is strange theme
+
+the whole window becomes max's journal from life is strange: handwritten text, taped polaroids,
+lined paper, the blue butterfly, chalk drawings on the dark side. pick it under
+**settings → appearance → colours → life is strange**, light and dark both work.
+
+<table>
+  <tr>
+    <td><img src="docs/fork/lis-home-light.jpg" alt="home as a page of the journal" width="400"></td>
+    <td><img src="docs/fork/lis-home-dark.jpg" alt="home on the dark side" width="400"></td>
+  </tr>
+  <tr>
+    <td align="center">home, light</td>
+    <td align="center">the other side of the journal</td>
+  </tr>
+  <tr>
+    <td><img src="docs/fork/lis-painting.gif" alt="immersive player over one of max's paintings" width="400"></td>
+    <td><img src="docs/fork/lis-now-playing.jpg" alt="the immersive player as the open journal" width="400"></td>
+  </tr>
+  <tr>
+    <td align="center">immersive player over max's paintings</td>
+    <td align="center">or read along in the journal</td>
+  </tr>
+</table>
+
+what it does
+
+- **episode card** when the app opens, the day of the week picks the episode (friday is the storm)
+- **texts** from chloe, warren, kate and co. slide in now and then, all kept in the journal's sms tab
+- **objectives** a new sticky note every day, crossed off day by day in the journal
+- **rewind** going back in a song twists the window and spins the rewind spiral
+- **consequences** changing the library gets you *"this action will have consequences"*
+- **the storm** on fridays, for songs that call it, or at random: storm sketched into the sky, darker everything
+- **snow, butterflies, the doe** ambient stuff drifting around, the butterfly rests on the player while paused
+- **optional photos** 33 easter eggs set off by song names, searches, words you type, the time, shuffle, repeat...
+  each one found goes into the journal as a polaroid
+- **to be continued...** when the queue runs out
+
+<table>
+  <tr>
+    <td><img src="docs/fork/lis-chloe.gif" alt="a text from chloe" width="400"></td>
+    <td><img src="docs/fork/lis-storm.gif" alt="the storm" width="400"></td>
+  </tr>
+  <tr>
+    <td align="center">texts and the day's objective</td>
+    <td align="center">october 11th. the storm is here.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/fork/lis-photos.jpg" alt="optional photos in the journal" width="400"></td>
+    <td><img src="docs/fork/lis-objectives.jpg" alt="objectives in the journal" width="400"></td>
+  </tr>
+  <tr>
+    <td align="center">optional photos</td>
+    <td align="center">objectives</td>
+  </tr>
+</table>
+
+> [!TIP]
+> `SWIFTIFY_DEMO=1` starts a self-running tour of the theme with its own settings and the game's soundtrack
+> as the library (`SWIFTIFY_DEMO=score` for just the soundtrack). the clips above are from it.
+
+life is strange and everything from it belongs to square enix / don't nod. this is a fan project, used with permission.
+
+## edits
+
+turns on a fan edit of the song behind the immersive player: muted, synced to the spotify position.
+
+- searches youtube for edits of the song playing and prefetches the next one in the queue
+- lines the video up with the song by matching onsets against a reference, so tempo and offset fit
+- only visual edits: edits with changed audio, or that loop or reorder the song, get skipped
+- a few seconds from search to first edit, songs seen before come up instantly
+- only the current and next video are kept on disk, wiped on start
+- off means off: no disk access, no qt multimedia loaded
+
+turn it on under **settings → playback → edits**, toggle with 🔥 or `ctrl+e`.
+needs `yt-dlp`, `ffmpeg` and `curl` on your PATH, and qt multimedia in your qt kit.
+
+## autoplay
+
+when the queue runs out it keeps going with ~25 similar songs from spotify's autoplay / radio.
+a song started from search plays on its own and autoplay takes over after it.
+toggle it under **settings → playback → autoplay**.
+
+## build the fork
+
+only tested on windows. same requirements as [upstream](#building-from-source), then
+
+```powershell
+git clone -b personal https://github.com/nomfpv/swiftify
+cd swiftify
+.\tools\build-windows.ps1 -QtPath 'C:\Qt\6.10.3\msvc2022_64'
+```
+
+it installs to `%LOCALAPPDATA%\Programs\Swiftify`. the build script also works with visual studio 2026 and
+builds [soloist](#spotify-soloist) in when qt websockets is in the kit.
+
+---
+
+## upstream readme
+
+everything below is the readme of [swiftify-org/swiftify](https://github.com/swiftify-org/swiftify), unchanged.
 
 ## about
 

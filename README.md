@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="packaging/icons/swiftify-256.png" width="128" alt="swiftify icon">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/fork/hero-still.webp">
+  <img src="docs/fork/hero.webp" alt="Swiftify, Life is Strange edition: a lighthouse at sunset, polaroids and a blue butterfly" width="100%">
+</picture>
 
-# Swiftify · Life is Strange edition
+<br>
 
 a personal fork of [swiftify-org/swiftify](https://github.com/swiftify-org/swiftify), the Qt + Rust spotify player,<br>
 that turns the app into max's journal

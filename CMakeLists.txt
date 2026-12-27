@@ -118,6 +118,14 @@ corrosion_import_crate(
     CRATE_TYPES staticlib
     NO_DEFAULT_FEATURES
     FEATURES capi)
+# rust writes where each crate's source lay into its panics: without the home
+# folder, and so the name, of whoever built it
+if(WIN32)
+    file(TO_NATIVE_PATH "$ENV{USERPROFILE}" SWIFTIFY_HOME)
+    if(SWIFTIFY_HOME AND NOT SWIFTIFY_HOME MATCHES " ")
+        corrosion_add_target_rustflags(spotify_core "--remap-path-prefix=${SWIFTIFY_HOME}=~")
+    endif()
+endif()
 target_include_directories(spotify_core INTERFACE
     ${SWIFTIFY_CORE_DIR}/include)
 # what rustc reports as the staticlib's native dependencies
@@ -349,7 +357,8 @@ target_compile_definitions(swiftify_app PUBLIC
     $<$<BOOL:${SWIFTIFY_DESKTOP_INTEGRATION}>:SWIFTIFY_DESKTOP_INTEGRATION>
     $<$<TARGET_EXISTS:Qt6::DBus>:SWIFTIFY_HAS_DBUS>)
 target_compile_definitions(swiftify_app PRIVATE
-    SWIFTIFY_BUILD_FONT_DIRECTORY="${SWIFTIFY_FONT_DIRECTORY}")
+    # a package brings its fonts, and has no use for the build's own folder
+    $<$<NOT:$<BOOL:${SWIFTIFY_BUNDLED_QT}>>:SWIFTIFY_BUILD_FONT_DIRECTORY="${SWIFTIFY_FONT_DIRECTORY}">)
 # main.cpp picks the core, and is built outside swiftify_app
 target_compile_definitions(swiftify_app PUBLIC
     $<$<BOOL:${SWIFTIFY_SOLOIST}>:SWIFTIFY_HAS_SOLOIST>

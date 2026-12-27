@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Swiftify
 
 // max's journal (life is strange theme), open over the window as the game's
@@ -68,10 +69,11 @@ Item {
             spacing: -4
 
             Repeater {
-                model: [{ key: "photos", picture: "tab_photos" }, { key: "sms", picture: "tab_sms" },
-                        { key: "objectives", picture: "tab_book" }]
+                model: [{ key: "photos", picture: "tab_photos", label: qsTr("Optional photos") },
+                        { key: "sms", picture: "tab_sms", label: qsTr("Texts") },
+                        { key: "objectives", picture: "tab_book", label: qsTr("Objectives") }]
 
-                Image {
+                T.AbstractButton {
                     id: tabImage
                     required property var modelData
                     readonly property bool chosen: root.tab === modelData.key
@@ -79,10 +81,26 @@ Item {
                     height: 48
                     width: height * 76 / 54
                     y: chosen ? 6 : 0
-                    source: Lis.asset(modelData.picture + (chosen && hasActive ? "_active" : "") + ".png")
-                    smooth: true
-                    mipmap: true
+                    text: modelData.label
+                    focusPolicy: Qt.TabFocus
+                    hoverEnabled: true
+                    Accessible.role: Accessible.PageTab
+                    Accessible.selected: chosen
+                    onClicked: root.tab = modelData.key
 
+                    Image {
+                        anchors.fill: parent
+                        source: Lis.asset(tabImage.modelData.picture + (tabImage.chosen && tabImage.hasActive ? "_active" : "") + ".png")
+                        smooth: true
+                        mipmap: true
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: tabImage.visualFocus
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "#2a74bd"
+                    }
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 6
@@ -90,11 +108,16 @@ Item {
                         color: Qt.rgba(0.96, 0.89, 0.23, 0.55)
                         radius: 3
                     }
-                    TapHandler {
-                        onTapped: root.tab = tabImage.modelData.key
-                    }
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
+                    }
+                    Loader {
+                        anchors.fill: parent
+                        active: tabImage.hovered
+                        sourceComponent: StyledToolTip {
+                            visible: true
+                            text: tabImage.text
+                        }
                     }
                 }
             }
@@ -315,7 +338,8 @@ Item {
             anchors.topMargin: parent.height * 0.05
             visible: root.tab === "objectives"
 
-            readonly property int today: Math.floor(Lis.today().getTime() / 86400000)
+            // the last week's, as far back as the first one handed out
+            readonly property int shown: Math.max(1, Math.min(8, Lis.dayNumber - Lis.store.objectivesSince + 1))
 
             Column {
                 id: objectives
@@ -323,36 +347,45 @@ Item {
                 spacing: 10
 
                 StyledText {
-                    text: qsTr("Objectives")
+                    text: qsTr("Objectives  %1 done").arg(Lis.objectivesDoneCount)
                     color: "#2e2a26"
                     font.pixelSize: Math.round(spread.height * 0.05)
                 }
 
                 Repeater {
-                    model: 8
+                    model: objectivesPage.shown
 
                     Row {
                         id: objective
                         required property int index
-                        readonly property int day: objectivesPage.today - index
+                        readonly property int day: Lis.dayNumber - index
+                        readonly property bool done: Lis.isObjectiveDone(day)
+                        // a day gone by without it: faint, and left open
+                        opacity: done || index === 0 ? 1 : 0.5
                         spacing: 10
 
                         StyledText {
-                            text: objective.index === 0 ? "☐" : "☑"
+                            text: objective.done ? "☑" : "☐"
                             color: "#2e2a26"
                             font.pixelSize: Appearance.fontSize.larger
                         }
                         Column {
                             StyledText {
-                                text: Qt.formatDate(new Date(objective.day * 86400000), "MMMM d")
+                                text: Qt.formatDate(Lis.dateOf(objective.day), "MMMM d")
                                 color: "#6a6156"
                                 font.pixelSize: Appearance.fontSize.smaller
                             }
                             StyledText {
-                                text: Lis.objectives[objective.day % Lis.objectives.length]
+                                text: Lis.objectiveOf(objective.day).text
                                 color: "#2e2a26"
                                 font.pixelSize: Appearance.fontSize.larger
-                                font.strikeout: objective.index > 0
+                                font.strikeout: objective.done
+                            }
+                            StyledText {
+                                visible: objective.index === 0 && !objective.done
+                                text: Lis.objective.hint + (Lis.objective.count > 1 ? "  " + Lis.objectiveCount + "/" + Lis.objective.count : "")
+                                color: "#2a74bd"
+                                font.pixelSize: Appearance.fontSize.normal
                             }
                         }
                     }
@@ -375,7 +408,8 @@ Item {
         }
 
         // "back", on its taped strip in the corner, as the journal has it
-        Rectangle {
+        T.AbstractButton {
+            id: backStrip
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: parent.width * 0.03
@@ -383,17 +417,23 @@ Item {
             width: back.implicitWidth + 40
             height: back.implicitHeight + 14
             rotation: -1.5
-            color: "#f1e7c9"
+            text: qsTr("Back")
+            focusPolicy: Qt.TabFocus
+            onClicked: root.closed()
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#f1e7c9"
+                border.width: backStrip.visualFocus ? 2 : 0
+                border.color: "#2a74bd"
+            }
 
             StyledText {
                 id: back
                 anchors.centerIn: parent
-                text: qsTr("Back")
+                text: backStrip.text
                 color: "#2e2a26"
                 font.pixelSize: Appearance.fontSize.huge
-            }
-            TapHandler {
-                onTapped: root.closed()
             }
             HoverHandler {
                 cursorShape: Qt.PointingHandCursor

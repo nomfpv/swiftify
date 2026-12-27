@@ -419,10 +419,12 @@ ApplicationWindow {
 
                 // the life is strange theme's butterfly, resting on it while
                 // the music is paused
-                LisPerch {
+                Loader {
                     x: 40
                     anchors.bottom: parent.top
                     anchors.bottomMargin: -12
+                    active: Lis.active
+                    sourceComponent: LisPerch {}
                 }
             }
         }
@@ -772,7 +774,10 @@ ApplicationWindow {
     Loader {
         anchors.fill: parent
         active: Lis.active
+        // hidden or minimized, nothing plays to nobody: what arrives waits
+        visible: window.onScreen
         sourceComponent: Item {
+            LisObjectives {}
             LisRewind {
                 anchors.fill: parent
                 target: UiState.immersiveOpen ? immersive : shell
@@ -994,13 +999,13 @@ ApplicationWindow {
     // the immersive player closes on its own
     Shortcut {
         sequence: "Escape"
-        enabled: Library.canGoBack && !UiState.immersiveOpen
+        enabled: Library.canGoBack && !UiState.immersiveOpen && !Lis.journalOpen
         onActivated: Library.goBack()
     }
     TapHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         acceptedButtons: Qt.BackButton
-        enabled: Library.canGoBack && !UiState.immersiveOpen
+        enabled: Library.canGoBack && !UiState.immersiveOpen && !Lis.journalOpen
         onTapped: Library.goBack()
     }
 

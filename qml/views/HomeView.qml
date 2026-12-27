@@ -68,7 +68,7 @@ Flickable {
 
     // the day's objective, stuck to the corner of the page (life is strange)
     LisObjective {
-        visible: Lis.active && root.width > 620
+        visible: Lis.active && Lis.store.objectives && root.width > 620
         x: root.width - width - root.margin
         y: 20
         z: 3
@@ -113,7 +113,7 @@ Flickable {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Lis.active
-                          ? Qt.formatDate(Lis.today(), App.demo ? "dddd, MMMM d" : "MMMM d") + " - "
+                          ? Qt.formatDate(Lis.day, App.demo ? "dddd, MMMM d" : "MMMM d") + " - "
                             + [qsTr("rise and shine, Max."), qsTr("hella busy afternoon."),
                                qsTr("golden hour at the lighthouse."), qsTr("up late again, Max...")][greeting.part]
                           : [qsTr("Good morning"), qsTr("Good afternoon"), qsTr("Good evening"), qsTr("Up late...")][greeting.part]

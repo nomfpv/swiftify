@@ -23,7 +23,8 @@ Item {
     Image {
         anchors.fill: parent
         source: Lis.butterfly
-        sourceSize: Qt.size(root.width * 2, root.height * 2)
+        // at its own size, whatever it is shown at: every butterfly then
+        // shares one picture, where a size of its own had each read again
         smooth: true
         mipmap: true
         transform: Scale {

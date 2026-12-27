@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Templates as T
 import Swiftify
 
 // the immersive player's transport as the game's hud (life is strange theme):
@@ -19,18 +20,19 @@ Row {
     opacity: controlsOpacity
     enabled: controlsOpacity > 0
 
-    component Prompt: Item {
+    component Prompt: T.AbstractButton {
         id: prompt
 
-        property string label
         property int arrow: 0   // -1 points left, 1 points right, 0 none
         property bool toggled: false
-        property bool available: true
-        signal clicked()
 
         implicitWidth: line.implicitWidth + 24
         implicitHeight: 52
-        opacity: available ? 1 : 0.4
+        opacity: enabled ? 1 : 0.4
+        hoverEnabled: true
+        focusPolicy: Qt.TabFocus
+        Accessible.checkable: arrow === 0
+        Accessible.checked: toggled
 
         Row {
             id: line
@@ -50,7 +52,7 @@ Row {
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: prompt.label
+                text: prompt.text
                 color: root.ink
                 style: root.chalk ? Text.Raised : Text.Normal
                 styleColor: Qt.rgba(0, 0, 0, 0.5)
@@ -75,78 +77,77 @@ Row {
             height: parent.height
             color: root.ink
             strokeWidth: 1.6
-            visible: hover.hovered && prompt.available
+            // the keyboard's place is ringed as the pointer's is
+            visible: (prompt.hovered || prompt.visualFocus) && prompt.enabled
             boiling: true
-            seed: prompt.label.length * 13
+            seed: prompt.text.length * 13
         }
 
         HoverHandler {
-            id: hover
-            cursorShape: prompt.available ? Qt.PointingHandCursor : Qt.ArrowCursor
-        }
-        TapHandler {
-            enabled: prompt.available
-            onTapped: prompt.clicked()
+            cursorShape: prompt.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
     }
 
     Prompt {
         anchors.verticalCenter: parent.verticalCenter
-        label: qsTr("shuffle")
+        text: qsTr("shuffle")
         toggled: Player.shuffle
-        available: Player.hasSong
+        enabled: Player.hasSong
         onClicked: Player.toggleShuffle()
     }
     Prompt {
         anchors.verticalCenter: parent.verticalCenter
-        label: qsTr("rewind")
+        text: qsTr("rewind")
         arrow: -1
-        available: Player.canSkipBackward
+        enabled: Player.canSkipBackward
         onClicked: Player.skipBackward()
     }
 
     // play, in its chalk circle
-    Item {
+    T.AbstractButton {
+        id: play
         anchors.verticalCenter: parent.verticalCenter
-        width: 76
-        height: 76
+        // as wide as its word needs, in any language
+        width: Math.max(76, playLabel.implicitWidth + 24)
+        height: width
+        enabled: Player.hasSong
+        focusPolicy: Qt.TabFocus
+        text: Player.playing ? qsTr("pause") : qsTr("play")
+        onClicked: Player.togglePlayback()
 
         LisSketchCircle {
             anchors.fill: parent
             color: root.ink
-            strokeWidth: 2.2
+            strokeWidth: play.visualFocus ? 3.4 : 2.2
             boiling: Player.playing
             seed: 21
         }
         StyledText {
+            id: playLabel
             anchors.centerIn: parent
-            text: Player.playing ? qsTr("pause") : qsTr("play")
+            text: play.text
             color: root.ink
             style: root.chalk ? Text.Raised : Text.Normal
             styleColor: Qt.rgba(0, 0, 0, 0.5)
             font.pixelSize: Appearance.fontSize.huge
         }
         HoverHandler {
-            cursorShape: Qt.PointingHandCursor
-        }
-        TapHandler {
-            enabled: Player.hasSong
-            onTapped: Player.togglePlayback()
+            cursorShape: play.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
     }
 
     Prompt {
         anchors.verticalCenter: parent.verticalCenter
-        label: qsTr("skip")
+        text: qsTr("skip")
         arrow: 1
-        available: Player.canSkipForward
+        enabled: Player.canSkipForward
         onClicked: Player.skipForward()
     }
     Prompt {
         anchors.verticalCenter: parent.verticalCenter
-        label: Player.repeatMode === Player.RepeatMode.One ? qsTr("repeat one") : qsTr("repeat")
+        text: Player.repeatMode === Player.RepeatMode.One ? qsTr("repeat one") : qsTr("repeat")
         toggled: Player.repeatMode !== Player.RepeatMode.Off
-        available: Player.hasSong
+        enabled: Player.hasSong
         onClicked: Player.cycleRepeatMode()
     }
 }

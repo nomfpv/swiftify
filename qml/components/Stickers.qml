@@ -122,8 +122,9 @@ Item {
             required property int index
             readonly property var spec: root.layout[index]
 
-            width: spec.size * 0.95
-            height: spec.size * 0.95
+            // smaller on a narrow page, where they would reach into its titles
+            width: spec.size * 0.95 * Math.min(1, root.width / 900)
+            height: width
             x: spec.x * root.width - width / 2
             y: Math.max(-height * 0.3, Math.min(root.height - height * 0.7, spec.y * root.height - height / 2))
             source: Lis.asset(Lis.stickers[Math.floor(spec.angle / 360 * Lis.stickers.length) % Lis.stickers.length])
@@ -133,15 +134,10 @@ Item {
             smooth: true
             mipmap: true
             opacity: (Lis.dark ? 0.62 : 0.9) * Math.min(1, root.strength)
-            rotation: (spec.angle % 36) - 18 + sway
-
-            property real sway: 0
-            SequentialAnimation on sway {
-                running: Lis.ambient && journalSticker.visible
-                loops: Animation.Infinite
-                NumberAnimation { to: 2.2; duration: 2600 + journalSticker.index * 380; easing.type: Easing.InOutSine }
-                NumberAnimation { to: -2.2; duration: 2600 + journalSticker.index * 380; easing.type: Easing.InOutSine }
-            }
+            // on the clock everything that turns shares: it runs at 30 hz and
+            // only while music plays, where an animation of each one's own had
+            // the window drawn at the display's rate for as long as it was open
+            rotation: (spec.angle % 36) - 18 + (Lis.ambient && visible ? 2.2 * Math.sin(UiState.spin * (1.3 - index * 0.13) + index * 1.7) : 0)
         }
     }
 }

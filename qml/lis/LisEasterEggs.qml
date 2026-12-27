@@ -14,42 +14,44 @@ Item {
 
     // --- songs --------------------------------------------------------------------
 
-    function words(song: var): string {
-        return ((song.name || "") + " " + (song.artists || "") + " " + (song.albumName || "")).toLowerCase()
-    }
-    function mentions(text: string, list: var): bool {
-        return list.some(word => text.includes(word))
-    }
-    readonly property var butterflyWords: ["butterfl", "papillon", "schmetterling", "wings", "fly away", "flügel"]
-    readonly property var timeWords: ["time", "rewind", "clock", "again", "back", "yesterday", "zeit", "zurück", "gestern"]
-    readonly property var stormWords: ["storm", "tornado", "rain", "thunder", "hurricane", "wind", "sturm", "regen", "gewitter"]
-    readonly property var snowWords: ["snow", "winter", "cold", "frost", "schnee", "kalt"]
-    readonly property var pirateWords: ["pirate", "piraten", "sea", "ocean", "boat", "sail", "meer", "ozean"]
+    /// the surprises are on: off in the settings, none of them happens, not
+    /// only the photos for them
+    readonly property bool eggs: Lis.effects && Lis.store.easterEggs
+
+    // whole words of the title (Lis.titleMentions)
+    readonly property var butterflyWords: ["butterfly", "butterflies", "papillon", "schmetterling", "schmetterlinge", "wings",
+                                           "fly away", "flügel"]
+    readonly property var timeWords: ["time", "times", "rewind", "clock", "clocks", "again", "go back", "going back", "turn back",
+                                      "yesterday", "zeit", "zeiten", "zurück", "gestern"]
+    readonly property var stormWords: ["storm", "storms", "stormy", "tornado", "rain", "raining", "rainy", "thunder",
+                                       "thunderstorm", "hurricane", "wind", "winds", "sturm", "regen", "gewitter"]
+    readonly property var snowWords: ["snow", "snowing", "snowfall", "winter", "cold", "frost", "schnee", "kalt"]
+    readonly property var pirateWords: ["pirate", "pirates", "piraten", "sea", "seas", "ocean", "oceans", "boat", "boats",
+                                        "sail", "sailing", "sailor", "meer", "ozean"]
 
     property bool timeSong: false
     // the day's own weather, decided as the app opens
-    readonly property bool stormDay: Lis.today().getDay() === 5
-    readonly property bool snowDay: Lis.today().getMonth() === 9 || Math.random() < 0.1
+    readonly property bool stormDay: Lis.day.getDay() === 5
+    readonly property bool snowDay: Lis.day.getMonth() === 9 || Math.random() < 0.1
 
     function songChanged() {
         if (!Lis.effects || !Player.hasSong) {
             return
         }
-        const text = words(Player.currentSong)
-        if (mentions(text, butterflyWords)) {
+        const mentions = words => Lis.titleMentions(Player.currentSong.name, words)
+        if (eggs && mentions(butterflyWords)) {
             if (butterflies) butterflies.swarm(12)
             Lis.find("swarm")
         }
-        timeSong = mentions(text, timeWords)
+        timeSong = eggs && mentions(timeWords)
         if (timeSong) Lis.find("spiral")
         // a demo's tour brings the storm itself
-        if (!App.demo) Lis.storm = Lis.store.storm && (stormDay || mentions(text, stormWords) || Math.random() < 1 / 15)
+        if (!App.demo) Lis.storm = Lis.store.storm && (stormDay || mentions(stormWords) || Math.random() < 1 / 15)
         if (Lis.storm) Lis.find("storm")
         // it snows only once asked for in the settings; then always
-        Lis.snow = Lis.store.snowFall
-        if (Lis.snow && (snowDay || mentions(text, snowWords))) Lis.find("snow")
-        if (mentions(text, pirateWords)) {
-            pinup.show("egg_pirates.jpg", qsTr("Max & Chloe, pirates of Arcadia Bay"))
+        if (Lis.store.snowFall && (snowDay || mentions(snowWords))) Lis.find("snow")
+        if (eggs && mentions(pirateWords)) {
+            once("pirates", () => pinup.show("egg_pirates.jpg", qsTr("Max & Chloe, pirates of Arcadia Bay")))
             Lis.find("pirates")
         }
     }
@@ -71,50 +73,67 @@ Item {
                 UiState.showCatchphrase(qsTr("Max... slow down."))
                 Lis.find("nosebleed")
             }
-            if (root.sessionRewinds === 6) {
+            if (root.eggs && root.sessionRewinds === 6 && Lis.firstToday("chloerewind")) {
                 Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "is it too late to rewind" })
                 Lis.find("chloerewind")
             }
         }
         function onRewindRefused() {
+            if (!root.eggs) {
+                return
+            }
             UiState.showCatchphrase(qsTr("I can't go back that far. Smart ass."))
             Lis.find("toofar")
         }
         function onVolumeChanged() {
-            if (Player.volume > 0.9 && !root.truckSaid) {
-                root.truckSaid = true
+            if (root.eggs && Player.volume > 0.9 && Lis.firstToday("truck")) {
                 Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "now THAT's how you blast it in my truck" })
                 Lis.find("truck")
             }
         }
         function onShuffleChanged() {
-            if (Player.shuffle) {
+            if (root.eggs && Player.shuffle) {
                 note.show("episode3.jpg", qsTr("Episode 3"), qsTr("Chaos Theory"))
                 Lis.find("chaos")
             }
         }
         function onRepeatModeChanged() {
-            if (Player.repeatMode !== Player.RepeatMode.Off) {
+            // one card as it comes on, not another for each way of repeating
+            const repeating = Player.repeatMode !== Player.RepeatMode.Off
+            if (root.eggs && repeating && !root.repeating) {
                 note.show("episode2.jpg", qsTr("Major Groundhog Day-ja vue."), qsTr("Again. And again."))
                 Lis.find("groundhog")
             }
+            root.repeating = repeating
         }
         function onQueueFinished() {
-            continued.play()
-            Lis.find("continued")
+            if (root.eggs) {
+                continued.play()
+                Lis.find("continued")
+            }
+        }
+        // the listener's own queue is over and autoplay goes on from it: the
+        // same words, on a card, as the music does not stop for them
+        function onAutoplayTookOver() {
+            if (root.eggs) {
+                root.once("continued", () => note.show("episode5.jpg", qsTr("To be continued..."), qsTr("Similar songs from here on.")))
+                Lis.find("continued")
+            }
         }
     }
     property var rewinds: []
     property int sessionRewinds: 0
     property real lastNosebleed: 0
-    property bool truckSaid: false
+    /// repeat was on when it last changed, set rather than bound
+    property bool repeating: false
+    Component.onCompleted: repeating = Player.repeatMode !== Player.RepeatMode.Off
 
     // paused a while: chloe wonders where max went
     Timer {
-        running: Lis.effects && Player.hasSong && !Player.playing
+        running: root.eggs && Player.hasSong && !Player.playing
         interval: 300000
         onTriggered: {
-            Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "u there mad max" })
+            if (Lis.firstToday("madmax")) Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "u there mad max" })
             Lis.find("madmax")
         }
     }
@@ -147,19 +166,26 @@ Item {
         function onCreateLocalPlaylistRequested(first: var) { root.mixtape() }
     }
     function mixtape() {
-        Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "make it a mixtape for my truck" })
+        if (!eggs) {
+            return
+        }
+        if (Lis.firstToday("mixtape")) Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "make it a mixtape for my truck" })
         Lis.find("mixtape")
     }
 
-    property var searchedFor: ({})
-    function searched(query: string) {
-        const text = (query || "").toLowerCase().trim()
-        const once = (key, action) => {
-            if (!searchedFor[key]) {
-                searchedFor[key] = true
-                action()
-            }
+    /// does `action` the first time it is asked to for `key`, once a run
+    property var doneOnce: ({})
+    function once(key: string, action: var) {
+        if (!doneOnce[key]) {
+            doneOnce[key] = true
+            action()
         }
+    }
+    function searched(query: string) {
+        if (!eggs) {
+            return
+        }
+        const text = (query || "").toLowerCase().trim()
         if (text.includes("arcadia") || text.includes("lighthouse")) {
             once("map", () => { pinup.show("egg_map.jpg", qsTr("Arcadia Bay, Oregon")); Lis.find("map") })
         } else if (text === "chloe" || text.startsWith("chloe ")) {
@@ -168,7 +194,7 @@ Item {
             once("blackwell", () => { pinup.show("egg_brochure.png", qsTr("Blackwell Academy, since 1910")); Lis.find("blackwell") })
         } else if (text.includes("two whales") || text.includes("diner")) {
             once("menu", () => { pinup.show("egg_menu.jpg", qsTr("Breakfast is a go!")); Lis.find("menu") })
-        } else if (text.includes("rachel")) {
+        } else if (text === "rachel" || text.startsWith("rachel amber")) {
             once("rachel", () => { pinup.show("egg_missing.jpg", qsTr("Have you seen this girl?")); Lis.find("missing") })
         }
     }
@@ -190,7 +216,7 @@ Item {
     }
     Connections {
         target: Lis
-        enabled: Lis.effects
+        enabled: root.eggs
         function onTyped(word: string) {
             if (word === "hella") root.hella()
             else if (word === "max") root.maxine()
@@ -208,17 +234,17 @@ Item {
 
     Shortcut {
         sequence: "H,E,L,L"
-        enabled: Lis.effects
+        enabled: root.eggs
         onActivated: root.hella()
     }
     Shortcut {
         sequence: "M,A,X"
-        enabled: Lis.effects
+        enabled: root.eggs
         onActivated: root.maxine()
     }
     Shortcut {
         sequence: "R,E,W,I"
-        enabled: Lis.effects
+        enabled: root.eggs
         onActivated: {
             Lis.rewindRequested()
             Lis.find("typerewind")
@@ -226,23 +252,21 @@ Item {
     }
     Shortcut {
         sequence: "W,O,W,S"
-        enabled: Lis.effects
+        enabled: root.eggs
         onActivated: root.wowser()
     }
 
     // --- the time and the day -----------------------------------------------------
 
-    // each comes once a run, not every time the clock is looked at; a demo's
-    // tour shows its own instead
-    property var timeSaid: ({})
+    // each comes once a day, however often the app is opened; a demo's tour
+    // shows its own instead
     function onceToday(key: string, action: var) {
-        if (!timeSaid[key]) {
-            timeSaid[key] = true
+        if (Lis.firstToday(key)) {
             action()
         }
     }
     Timer {
-        running: Lis.effects && !App.demo
+        running: root.eggs && !App.demo
         interval: 15000
         repeat: true
         onTriggered: {
@@ -250,19 +274,24 @@ Item {
             const hour = now.getHours()
             if (hour >= 7 && hour < 10) {
                 root.onceToday("diner", () => {
-                    Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "meet me at the diner in 40" })
+                    // the first time the game's own words, after that any of hers
+                    Lis.text(Lis.isFound("diner") ? Lis.textFrom("Chloe")
+                                                  : { from: "Chloe", avatar: "avatar_chloe.png", text: "meet me at the diner in 40" })
                     Lis.find("diner")
                 })
             } else if (hour >= 23 || hour < 4) {
                 root.onceToday("latenight", () => {
-                    Lis.text({ from: "Chloe", avatar: "avatar_chloe.png", text: "max??? hello???" })
+                    Lis.text(Lis.isFound("latenight") ? Lis.textFrom("Chloe")
+                                                      : { from: "Chloe", avatar: "avatar_chloe.png", text: "max??? hello???" })
                     Lis.find("latenight")
                 })
             }
             if (now.getDay() === 4 && hour >= 18) {
                 root.onceToday("party", () => root.party())
             }
-            if (now.getDate() === 21) {
+            // the 21st of any month until it has been found, then max's own
+            // birthday, in september
+            if (now.getDate() === 21 && (now.getMonth() === 8 || !Lis.isFound("birthday"))) {
                 root.onceToday("birthday", () => {
                     pinup.show("egg_birthday.jpg", qsTr("Happy 18th, Max!"))
                     Lis.text({ from: "Mom", avatar: "avatar_mom.png", text: "HAPPY BIRTHDAY MAXINE! We can't believe it's been 18 whole years since you were brought to us! XO" })
@@ -418,12 +447,14 @@ Item {
     }
 
     LisTexts {
+        onScreen: root.visible
         anchors.right: parent.right
         anchors.rightMargin: 20
         y: 110
     }
 
     LisPhotoFound {
+        onScreen: root.visible
         anchors.horizontalCenter: parent.horizontalCenter
         y: 70
     }

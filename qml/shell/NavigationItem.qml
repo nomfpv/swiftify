@@ -125,17 +125,19 @@ T.AbstractButton {
             }
         }
         // and its pen, round the page that is open
-        LisSketchCircle {
-            visible: root.lisContents && root.selected
+        Loader {
+            active: root.lisContents && root.selected
             x: label.parent.x + label.x - 12
             anchors.verticalCenter: parent.verticalCenter
             width: label.contentWidth + 24
             height: parent.height + 2
-            color: Lis.dark ? "#e9e4da" : "#2b4f8c"
-            strokeWidth: 1.7
-            wobble: 2.2
-            boiling: root.hovered
-            seed: Lis.seedOf(root.text) % 97
+            sourceComponent: LisSketchCircle {
+                color: Lis.dark ? "#e9e4da" : "#2b4f8c"
+                strokeWidth: 1.7
+                wobble: 2.2
+                boiling: root.hovered
+                seed: Lis.seedOf(root.text) % 97
+            }
         }
 
         Rectangle {

@@ -1437,6 +1437,7 @@ void LibraryStore::adjustPlaylistSongCount(const QString &id, int delta)
 void LibraryStore::addToPlaylist(const Song &song, const Playlist &playlist)
 {
     emit consequential();
+    emit addedToPlaylist();
     if (playlist.isLocal()) {
         // what changes shows once the library says so (refreshLocalPlaylist)
         if (!song.isLocalFile()) {

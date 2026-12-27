@@ -133,46 +133,48 @@ Item {
 
     // under the life is strange theme: a pencil line, the played part washed
     // in the butterfly's blue, and the butterfly itself for the handle
-    Item {
-        id: pencil
+    Loader {
         anchors.fill: parent
-        visible: Lis.active
-        opacity: Player.hasSong ? 1 : 0.45
-        readonly property color ink: root.lisInk
+        active: Lis.active
+        sourceComponent: Item {
+            id: pencil
+            opacity: Player.hasSong ? 1 : 0.45
+            readonly property color ink: root.lisInk
 
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            height: 1.5
-            radius: 1
-            color: Qt.alpha(pencil.ink, 0.35)
-        }
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width * root.shownFraction
-            height: root.expanded ? 6 : 4
-            radius: height / 2
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Qt.rgba(0.31, 0.68, 0.95, 0.55) }
-                GradientStop { position: 0.7; color: Qt.rgba(0.36, 0.55, 0.95, 0.85) }
-                GradientStop { position: 1; color: Qt.rgba(0.62, 0.42, 0.9, 0.9) }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 1.5
+                radius: 1
+                color: Qt.alpha(pencil.ink, 0.35)
             }
 
-            Behavior on height {
-                ElementMoveFast {}
-            }
-        }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width * root.shownFraction
+                height: root.expanded ? 6 : 4
+                radius: height / 2
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Qt.rgba(0.31, 0.68, 0.95, 0.55) }
+                    GradientStop { position: 0.7; color: Qt.rgba(0.36, 0.55, 0.95, 0.85) }
+                    GradientStop { position: 1; color: Qt.rgba(0.62, 0.42, 0.9, 0.9) }
+                }
 
-        LisButterfly {
-            x: parent.width * root.shownFraction - width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -2
-            implicitWidth: root.expanded ? 28 : 22
-            flapping: root.scrubbing
-            beat: 300
-            rotation: 90
+                Behavior on height {
+                    ElementMoveFast {}
+                }
+            }
+
+            LisButterfly {
+                x: parent.width * root.shownFraction - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -2
+                implicitWidth: root.expanded ? 28 : 22
+                flapping: root.scrubbing
+                beat: 300
+                rotation: 90
+            }
         }
     }
 

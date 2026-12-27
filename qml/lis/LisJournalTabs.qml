@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Swiftify
 
 // the journal's tabs (life is strange theme), for the immersive player's
@@ -16,23 +17,24 @@ Row {
 
     spacing: 4
 
-    component Tab: Item {
+    component Tab: T.AbstractButton {
         id: tab
 
         property string panel
         property string picture
         property string activePicture
         property string symbol
-        property string label
         property bool selected: root.panel === panel && !Lis.store.journalPlayer
-        property bool available: true
-        signal clicked()
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        Accessible.role: Accessible.PageTab
+        Accessible.selected: selected
 
         // every tab the same size, the journal's own pictures and plain paper alike
         width: 58
         height: 42
-        opacity: available ? 1 : 0.4
-        scale: hover.hovered ? 1.06 : 1
+        opacity: enabled ? 1 : 0.4
+        scale: hovered || visualFocus ? 1.06 : 1
 
         Behavior on scale {
             NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
@@ -62,57 +64,66 @@ Row {
                 iconSize: 20
                 color: "#2e2a26"
             }
-            StyledText {
-                id: words
-                anchors.centerIn: parent
-                visible: tab.label.length > 0
-                text: tab.label
-                color: "#2e2a26"
-                font.pixelSize: Appearance.fontSize.normal
-            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: tab.visualFocus
+            radius: 3
+            color: "transparent"
+            border.width: 2
+            border.color: "#4fb3ff"
         }
 
         HoverHandler {
-            id: hover
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: tab.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
-        TapHandler {
-            enabled: tab.available
-            onTapped: tab.clicked()
+        Loader {
+            anchors.fill: parent
+            active: tab.hovered
+            sourceComponent: StyledToolTip {
+                visible: true
+                text: tab.text
+            }
         }
     }
 
     Tab {
         panel: ""
+        text: qsTr("Artwork")
         picture: "tab_photos.png"
         activePicture: "tab_photos_active.png"
         onClicked: { Lis.store.journalPlayer = false; root.chosen("") }
     }
     Tab {
         panel: "lyrics"
+        text: qsTr("Lyrics")
         picture: "tab_book.png"
         activePicture: "tab_book_active.png"
-        available: root.lyricsAvailable
+        enabled: root.lyricsAvailable
         onClicked: { Lis.store.journalPlayer = false; root.chosen("lyrics") }
     }
     Tab {
         panel: "queue"
+        text: qsTr("Playing Next")
         picture: "tab_folder.png"
         activePicture: "tab_folder_active.png"
         onClicked: { Lis.store.journalPlayer = false; root.chosen("queue") }
     }
     Tab {
         panel: "sleep"
+        text: qsTr("Sleep Timer")
         symbol: "bedtime"
         onClicked: { Lis.store.journalPlayer = false; root.chosen("sleep") }
     }
     Tab {
         panel: "audio"
+        text: qsTr("Sound")
         symbol: "tune"
         onClicked: { Lis.store.journalPlayer = false; root.chosen("audio") }
     }
     Tab {
         panel: "journal"
+        text: qsTr("Open journal")
         symbol: "auto_stories"
         selected: Lis.store.journalPlayer
         onClicked: Lis.store.journalPlayer = !Lis.store.journalPlayer

@@ -288,6 +288,12 @@ void PlaybackController::setCurrentSong(const std::optional<Song> &song, quint32
     m_crossfadeDeadline.setRemainingTime(qint64(crossfadeMs));
     if (changed) {
         emit currentSongChanged();
+        if (m_autoplayFirst != 0 && m_currentSong && m_currentSong->instanceId == m_autoplayFirst) {
+            m_autoplayFirst = 0;
+            // the songs autoplay adds after its own are no news
+            m_onAutoplay = true;
+            emit autoplayTookOver();
+        }
     }
 }
 
@@ -635,6 +641,9 @@ QCoro::Task<> PlaybackController::runAutoplay(Song seed, QStringList recentUris,
         co_return;
     }
     qCInfo(lcPlayer).noquote() << "Autoplay adds" << found.size() << "songs after" << seed.name;
+    if (!m_onAutoplay) {
+        m_autoplayFirst = found.first().instanceId;
+    }
     m_queue.append(found);
     if (m_shuffle) {
         m_shuffledQueue.append(found);
@@ -732,6 +741,8 @@ void PlaybackController::beginPlayback(const Song &song, const QList<Song> &queu
     // it, as in spotify, rather than through the other results
     const bool alone = !inQueue || (fromSearch && m_settings->autoplayEnabled());
     m_queue = alone ? QList<Song> {song} : queue;
+    m_autoplayFirst = 0;
+    m_onAutoplay = false;
     m_history.clear();
     m_playingFromUserQueue = false;
     if (m_shuffle) {
@@ -2042,6 +2053,8 @@ void PlaybackController::reset()
     m_autoplayRequest.cancel();
     m_autoplayAskedFor = 0;
     m_autoplayStartsWhenReady = false;
+    m_autoplayFirst = 0;
+    m_onAutoplay = false;
     m_queue.clear();
     m_history.clear();
     m_shuffledQueue.clear();

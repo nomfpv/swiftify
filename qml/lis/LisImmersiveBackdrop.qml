@@ -59,9 +59,10 @@ Item {
         transformOrigin: Item.Center
         layer.enabled: true
         layer.effect: MultiEffect {
+            // a touch only, so the words over it stand out
             blurEnabled: true
-            blur: 0.22
-            blurMax: 24
+            blur: 0.1
+            blurMax: 16
             saturation: Lis.dark ? -0.15 : 0.05
         }
 

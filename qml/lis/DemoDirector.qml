@@ -200,6 +200,14 @@ Item {
         Lis.store.found = JSON.stringify(found)
         const texts = Lis.texts.slice(0, 9).map((text, index) => Object.assign({ at: Lis.today().getTime() - (9 - index) * 5400000 }, text))
         Lis.store.texts = JSON.stringify(texts)
+        const done = {}
+        for (let index = 1; index < 8; ++index) {
+            if (index !== 4) done[Lis.dayNumber - index] = Lis.today().getTime() - index * day
+        }
+        Lis.store.objectivesDone = JSON.stringify(done)
+        Lis.store.objectiveProgress = "{}"
+        Lis.store.objectivesSince = Lis.dayNumber - 30
+        Lis.store.said = "{}"
         Lis.store.snowFall = false
         Lis.store.journalPlayer = false
     }

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Swiftify
 
 // the journal's tabs standing up from the top of its right-hand page (life
@@ -12,14 +13,16 @@ Row {
 
     spacing: 6
 
-    component Tab: Item {
+    component Tab: T.AbstractButton {
         id: tab
 
         property string picture
         property string activePicture
-        property string label
         property bool selected: false
-        signal clicked()
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        Accessible.role: Accessible.PageTab
+        Accessible.selected: selected
 
         width: 62
         height: 34
@@ -30,7 +33,7 @@ Row {
             width: parent.width
             height: 44
             // the paper runs down behind the page's edge, so only its top shows
-            y: tab.selected ? -2 : (hover.hovered ? 1 : 5)
+            y: tab.selected ? -2 : (tab.hovered || tab.visualFocus ? 1 : 5)
             source: Lis.asset(tab.selected && tab.activePicture.length > 0 ? tab.activePicture : tab.picture)
             fillMode: Image.Stretch
             smooth: true
@@ -48,20 +51,23 @@ Row {
             }
         }
 
-        HoverHandler {
-            id: hover
-            cursorShape: Qt.PointingHandCursor
+        Rectangle {
+            anchors.fill: parent
+            visible: tab.visualFocus
+            color: "transparent"
+            border.width: 2
+            border.color: "#2a74bd"
         }
-        TapHandler {
-            onTapped: tab.clicked()
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
         }
 
         Loader {
             anchors.fill: parent
-            active: hover.hovered
+            active: tab.hovered
             sourceComponent: StyledToolTip {
                 visible: true
-                text: tab.label
+                text: tab.text
             }
         }
     }
@@ -69,7 +75,7 @@ Row {
     Tab {
         picture: "tab_book.png"
         activePicture: "tab_book_active.png"
-        label: qsTr("Home")
+        text: qsTr("Home")
         selected: Library.page === Library.Page.Home && !Lis.journalOpen
         onClicked: {
             Lis.journalOpen = false
@@ -79,7 +85,7 @@ Row {
     Tab {
         picture: "tab_folder.png"
         activePicture: "tab_folder_active.png"
-        label: qsTr("Playlists")
+        text: qsTr("Playlists")
         selected: (Library.page === Library.Page.Playlists || Library.page === Library.Page.PinnedPlaylists
                    || Library.page === Library.Page.Playlist) && !Lis.journalOpen
         onClicked: {
@@ -89,7 +95,7 @@ Row {
     }
     Tab {
         picture: "tab_people.png"
-        label: qsTr("Stats")
+        text: qsTr("Stats")
         selected: Library.page === Library.Page.Stats && !Lis.journalOpen
         onClicked: {
             Lis.journalOpen = false
@@ -99,13 +105,13 @@ Row {
     Tab {
         picture: "tab_photos.png"
         activePicture: "tab_photos_active.png"
-        label: qsTr("Optional photos")
+        text: qsTr("Optional photos")
         selected: Lis.journalOpen && Lis.journalTab === "photos"
         onClicked: Lis.openJournal("photos")
     }
     Tab {
         picture: "tab_sms.png"
-        label: qsTr("Texts")
+        text: qsTr("Texts")
         selected: Lis.journalOpen && Lis.journalTab === "sms"
         onClicked: Lis.openJournal("sms")
     }

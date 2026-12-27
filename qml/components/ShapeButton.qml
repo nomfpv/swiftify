@@ -92,14 +92,16 @@ T.AbstractButton {
                 ElementMoveFastColor {}
             }
         }
-        LisSketchCircle {
-            visible: Lis.active
+        Loader {
             anchors.fill: parent
             anchors.margins: -2
-            color: root.color
-            strokeWidth: 2
-            boiling: root.hovered || root.morphed
-            seed: Math.round(root.width)
+            active: Lis.active
+            sourceComponent: LisSketchCircle {
+                color: root.color
+                strokeWidth: 2
+                boiling: root.hovered || root.morphed
+                seed: Math.round(root.width)
+            }
         }
     }
 

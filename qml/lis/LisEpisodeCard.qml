@@ -20,7 +20,7 @@ Item {
             return
         }
         // the game's week: monday is episode 1, friday the storm of episode 5
-        const weekday = Lis.today().getDay()
+        const weekday = Lis.day.getDay()
         episode = weekday >= 1 && weekday <= 5 ? Lis.episodes[weekday - 1]
                                                : Lis.episodes[Math.floor(Math.random() * Lis.episodes.length)]
         card.restart()

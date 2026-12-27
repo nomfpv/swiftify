@@ -12,6 +12,9 @@ Item {
     property var message: null
     property real shown: 0
     property var waiting: []
+    /// the window shows; hidden, what arrives waits until it does again
+    property bool onScreen: true
+    onOnScreenChanged: next()
 
     implicitWidth: 340
     implicitHeight: card.height
@@ -19,7 +22,7 @@ Item {
     opacity: shown
 
     function next() {
-        if (waiting.length === 0 || appear.running) {
+        if (!onScreen || waiting.length === 0 || appear.running) {
             return
         }
         message = waiting[0]
@@ -30,14 +33,15 @@ Item {
     Connections {
         target: Lis
         function onTextReceived(received: var) {
-            root.waiting = root.waiting.concat([received])
+            // after a while away, the last few: the rest are in the journal
+            root.waiting = root.waiting.concat([received]).slice(-3)
             root.next()
         }
     }
 
     // every six to twelve minutes, someone texts
     Timer {
-        running: Lis.effects
+        running: Lis.effects && root.onScreen
         repeat: true
         interval: 360000 + Math.floor(Math.random() * 360000)
         onTriggered: {

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Swiftify
 
 // the immersive player as max's open journal (life is strange theme): on the
@@ -43,7 +44,7 @@ Item {
 
             StyledText {
                 id: date
-                text: Qt.formatDate(Lis.today(), "MMMM d")
+                text: Qt.formatDate(Lis.day, "MMMM d")
                 color: "#2e2a26"
                 font.pixelSize: Math.round(spread.height * 0.05)
             }
@@ -160,25 +161,33 @@ Item {
                 Repeater {
                     model: [{ key: "lyrics", label: qsTr("lyrics") }, { key: "queue", label: qsTr("up next") }]
 
-                    Rectangle {
+                    T.AbstractButton {
                         id: choice
                         required property var modelData
                         readonly property bool chosen: root.page === modelData.key
                         width: choiceText.implicitWidth + 20
                         height: choiceText.implicitHeight + 8
                         rotation: chosen ? -2 : 2
-                        antialiasing: true
-                        color: chosen ? "#f5e23a" : "#efe9d9"
+                        text: modelData.label
+                        focusPolicy: Qt.TabFocus
+                        Accessible.role: Accessible.PageTab
+                        Accessible.selected: chosen
+                        onClicked: Lis.store.journalPage = modelData.key
+
+                        Rectangle {
+                            anchors.fill: parent
+                            antialiasing: true
+                            color: choice.chosen ? "#f5e23a" : "#efe9d9"
+                            border.width: choice.visualFocus ? 2 : 0
+                            border.color: "#2a74bd"
+                        }
 
                         StyledText {
                             id: choiceText
                             anchors.centerIn: parent
-                            text: choice.modelData.label
+                            text: choice.text
                             color: "#2e2a26"
                             font.pixelSize: Math.round(spread.height * 0.035)
-                        }
-                        TapHandler {
-                            onTapped: Lis.store.journalPage = choice.modelData.key
                         }
                         HoverHandler {
                             cursorShape: Qt.PointingHandCursor
@@ -192,7 +201,9 @@ Item {
                 anchors.topMargin: pageChoice.height + 10
                 visible: root.page === "lyrics"
                 paper: true
-                scheme: Appearance.colors.dark ? PlayerStyle.darkScheme : Appearance.colors
+                // the spread is the journal's light pages on both sides, so
+                // the sheet taped to it is too
+                darkPaper: false
             }
 
             // what plays next, as a list written down the page

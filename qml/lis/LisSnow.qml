@@ -4,11 +4,12 @@ import QtQuick.Particles
 import Swiftify
 
 // snow over the whole window (life is strange theme), as it fell that
-// october: on october days, some days at random, or for a song that calls it.
+// october, for as long as it is switched on in the settings.
 Item {
     id: root
 
-    readonly property bool falling: Lis.store.snowFall && Lis.ambient && visible
+    // the full-screen player has snow of its own, behind its words
+    readonly property bool falling: Lis.store.snowFall && Lis.ambient && visible && !UiState.immersiveOpen
 
     ParticleSystem {
         id: flakes

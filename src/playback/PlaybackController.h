@@ -260,6 +260,8 @@ signals:
     void rewound();
     /// the queue played to its end
     void queueFinished();
+    /// the listener's queue is over, and the first of autoplay's songs plays
+    void autoplayTookOver();
     /// asked to go back with nothing before
     void rewindRefused();
 
@@ -359,6 +361,11 @@ private:
     /// the last song ended before the autoplay songs arrived: the first starts
     /// when they do
     bool m_autoplayStartsWhenReady = false;
+    /// the first of the songs autoplay added after the listener's own queue,
+    /// 0 once it has played
+    quint64 m_autoplayFirst = 0;
+    /// what plays is autoplay's already, until the listener starts a queue
+    bool m_onAutoplay = false;
 
     /// whatever is asking the core to make sound right now: a song loading, a
     /// resume, an output rebuild. empty once it finished or was withdrawn.

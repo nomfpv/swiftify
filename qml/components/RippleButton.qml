@@ -96,13 +96,15 @@ T.AbstractButton {
             ElementMoveFast {}
         }
 
-        LisSketchCircle {
-            visible: root.lisRinged
+        Loader {
             anchors.fill: parent
             anchors.margins: -2
-            color: root.scheme.primary
-            boiling: root.hovered
-            seed: Math.round(root.width + root.height)
+            active: root.lisRinged
+            sourceComponent: LisSketchCircle {
+                color: root.scheme.primary
+                boiling: root.hovered
+                seed: Math.round(root.width + root.height)
+            }
         }
 
         Ripple {

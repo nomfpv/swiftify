@@ -263,7 +263,7 @@ Item {
                     onToggledTo: (checked) => Settings.songEditsEnabled = checked
                 }
                 NoteText {
-                    text: qsTr("from youtube, synced to the song. the videos are kept in %1, only while their song plays; right click 🔥 to switch this off").arg(Settings.songEditsDirectory)
+                    text: qsTr("found on youtube with yt-dlp, synced to the song. downloads use the youtube login of firefox or floorp, if there is one. the videos are kept in %1, only while their song plays").arg(Settings.songEditsDirectory)
                 }
             }
 
@@ -613,7 +613,7 @@ Item {
                 ConfigSwitch {
                     text: qsTr("Snow")
                     checked: Lis.store.snowFall
-                    onToggledTo: (checked) => { Lis.store.snowFall = checked; Lis.snow = checked }
+                    onToggledTo: (checked) => Lis.store.snowFall = checked
                 }
                 ConfigSwitch {
                     text: qsTr("Storm and rain")
@@ -679,6 +679,11 @@ Item {
                     onToggledTo: (checked) => Lis.store.textMessages = checked
                 }
                 ConfigSwitch {
+                    text: qsTr("An objective a day")
+                    checked: Lis.store.objectives
+                    onToggledTo: (checked) => Lis.store.objectives = checked
+                }
+                ConfigSwitch {
                     text: qsTr("Episode card when opening the app")
                     checked: Lis.store.episodeCard
                     onToggledTo: (checked) => Lis.store.episodeCard = checked
@@ -703,7 +708,7 @@ Item {
                         .arg(Lis.foundCount).arg(Lis.eggs.length)
                 }
                 TextButton {
-                    text: qsTr("Start the journal over (forget found photos and texts)")
+                    text: qsTr("Start the journal over (forget photos, texts and objectives)")
                     onClicked: Lis.resetJournal()
                 }
             }

@@ -32,13 +32,6 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.35 * root.shown)
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: {
-            pin.stop()
-            takeDown.start()
-        }
-    }
     NumberAnimation { id: takeDown; target: root; property: "shown"; to: 0; duration: 300 }
 
     Item {
@@ -50,6 +43,17 @@ Item {
         rotation: -4 + 10 * (1 - root.shown)
         scale: 0.7 + 0.3 * root.shown
         opacity: root.shown
+
+        // only the picture takes a click: the window behind goes on working
+        // while it hangs there
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                pin.stop()
+                takeDown.start()
+            }
+        }
 
         SoftShadow {
             anchors.fill: parent

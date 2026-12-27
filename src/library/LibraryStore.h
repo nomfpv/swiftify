@@ -312,6 +312,8 @@ signals:
     void consequential();
     /// the listener saved a song: max takes its photo
     void photographed(const swiftify::Song &song);
+    /// the listener put a song in one of their playlists
+    void addedToPlaylist();
 
 private:
     struct Destination {

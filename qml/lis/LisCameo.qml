@@ -25,25 +25,9 @@ Item {
                 "Hella good taste, me."][Math.floor(Math.random() * 4)]
     }
 
-    /// the soundtrack, the score, and the licensed songs the game is known for
-    function isFromTheGame(song: var): bool {
-        const album = (song.albumName || "").toLowerCase()
-        const artist = (song.artists || "").toLowerCase()
-        const title = (song.name || "").toLowerCase()
-        if (album.includes("life is strange") || artist.includes("syd matters") || artist.includes("jonathan morali")) {
-            return true
-        }
-        const songs = [["to all of you", "syd matters"], ["obstacles", "syd matters"], ["mt. washington", "local natives"],
-                       ["spanish sahara", "foals"], ["crosses", "josé gonzález"], ["crosses", "jose gonzalez"],
-                       ["lua", "bright eyes"], ["something good", "alt-j"], ["santa monica dream", "angus & julia stone"],
-                       ["piano fire", "sparklehorse"], ["kids", "mgmt"], ["got to keep on", "the chemical brothers"],
-                       ["the sun", "mogwai"], ["youth", "daughter"]]
-        return songs.some(pair => title.startsWith(pair[0]) && artist.includes(pair[1]))
-    }
-
     function check() {
         if (!Lis.effects || !Lis.store.cameo || !Player.hasSong || Player.positionMs < 6000
-                || Player.currentSong.instanceId === seenInstance || !isFromTheGame(Player.currentSong)) {
+                || Player.currentSong.instanceId === seenInstance || !Lis.isFromTheGame(Player.currentSong)) {
             return
         }
         seenInstance = Player.currentSong.instanceId

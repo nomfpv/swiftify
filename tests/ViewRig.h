@@ -24,6 +24,7 @@
 #include "app/ErrorCenter.h"
 #include "app/Settings.h"
 #include "artwork/ArtworkCache.h"
+#include "edits/EditFinder.h"
 #include "audio/AudioShaping.h"
 #include "library/LibraryStore.h"
 #include "library/LocalLibrary.h"
@@ -66,6 +67,8 @@ struct ViewRig {
     SpotifySession session {&core, &credentials, &network, &errors};
     PlaybackController player {&core, &session, &settings, &errors};
     DiscordPresence discord {&player, &settings};
+    // switched off, as it is by default: it starts nothing and touches no disk
+    EditFinder songEdits {&player, &settings};
     LibraryStore library {&session, &settings, &errors};
     AudioShaping sound {&core, &settings, &session};
     LocalLibrary localFiles {&settings, nullptr, directory.path()};

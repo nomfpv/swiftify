@@ -4,14 +4,18 @@ import Swiftify
 
 // "optional photo found" (life is strange theme): the first time an easter
 // egg turns up, the game's hud says so in the corner, with the photo as a
-// little polaroid and how many of them have been found. more than one
-// waits its turn.
+// little polaroid and how many of them have been found. the day's objective
+// done is said the same way. more than one waits its turn.
 Item {
     id: root
 
-    property var egg: null
+    /// what is shown: a heading, a line, a small one after it, and a picture
+    property var item: null
     property real shown: 0
     property var waiting: []
+    /// the window shows; hidden, what arrives waits until it does again
+    property bool onScreen: true
+    onOnScreenChanged: next()
 
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
@@ -19,10 +23,10 @@ Item {
     opacity: shown
 
     function next() {
-        if (waiting.length === 0 || appear.running) {
+        if (!onScreen || waiting.length === 0 || appear.running) {
             return
         }
-        egg = waiting[0]
+        item = waiting[0]
         waiting = waiting.slice(1)
         appear.restart()
     }
@@ -30,7 +34,16 @@ Item {
     Connections {
         target: Lis
         function onEggFound(found: var) {
-            root.waiting = root.waiting.concat([found])
+            root.waiting = root.waiting.concat([{
+                heading: qsTr("Optional Photo found!"), line: found.title, image: found.image,
+                small: Lis.foundCount + "/" + Lis.eggs.length
+            }])
+            root.next()
+        }
+        function onObjectiveCompleted(objective: var) {
+            root.waiting = root.waiting.concat([{
+                heading: qsTr("Objective complete!"), line: objective.text, image: "sticker_priority.png", small: ""
+            }])
             root.next()
         }
     }
@@ -60,8 +73,8 @@ Item {
                 y: 5
                 width: 48
                 height: 48
-                source: root.egg ? Lis.asset(root.egg.image) : ""
-                fillMode: Image.PreserveAspectCrop
+                source: root.item ? Lis.asset(root.item.image) : ""
+                fillMode: root.item && root.item.image.startsWith("sticker_") ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                 smooth: true
                 mipmap: true
             }
@@ -82,7 +95,7 @@ Item {
                 }
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Optional Photo found!")
+                    text: root.item ? root.item.heading : ""
                     color: "white"
                     style: Text.Outline
                     styleColor: Qt.rgba(0.05, 0.05, 0.07, 0.6)
@@ -90,7 +103,7 @@ Item {
                 }
             }
             StyledText {
-                text: (root.egg ? root.egg.title : "") + "   " + Lis.foundCount + "/" + Lis.eggs.length
+                text: root.item ? root.item.line + (root.item.small.length > 0 ? "   " + root.item.small : "") : ""
                 color: "white"
                 style: Text.Outline
                 styleColor: Qt.rgba(0.05, 0.05, 0.07, 0.6)

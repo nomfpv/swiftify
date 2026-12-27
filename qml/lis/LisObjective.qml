@@ -1,18 +1,22 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Templates as T
 import Swiftify
 
 // the day's objective (life is strange theme): the yellow sticky note the
-// journal has the game's objectives on, a new one each day.
-Item {
+// journal has the game's objectives on, a new one each day, with what does
+// it written under it, and crossed off once it is done. a click opens the
+// journal at them.
+T.AbstractButton {
     id: root
-
-    readonly property int day: Math.floor(Lis.today().getTime() / 86400000)
-    readonly property string objective: Lis.objectives[day % Lis.objectives.length]
 
     implicitWidth: 210
     implicitHeight: note.height
-    rotation: hover.hovered ? 0 : 3.5
+    rotation: hovered || visualFocus ? 0 : 3.5
+    hoverEnabled: true
+    focusPolicy: Qt.TabFocus
+    text: qsTr("Objective") + ": " + Lis.objective.text
+    onClicked: Lis.openJournal("objectives")
 
     Behavior on rotation {
         SpringAnimation { spring: 3; damping: 0.3; epsilon: 0.05 }
@@ -21,8 +25,8 @@ Item {
     SoftShadow {
         anchors.fill: note
         radius: 1
-        blur: hover.hovered ? 14 : 9
-        offset: Qt.vector2d(2, hover.hovered ? 7 : 4)
+        blur: root.hovered ? 14 : 9
+        offset: Qt.vector2d(2, root.hovered ? 7 : 4)
         color: Qt.rgba(0, 0, 0, 0.25)
     }
 
@@ -40,21 +44,30 @@ Item {
             spacing: 4
 
             StyledText {
-                text: qsTr("Objective")
+                text: Lis.objectiveDone ? qsTr("Objective complete!") : qsTr("Objective")
                 color: "#2e2a26"
                 font.pixelSize: Appearance.fontSize.larger
             }
             StyledText {
                 width: parent.width
-                text: root.objective
+                text: Lis.objective.text
                 wrapMode: Text.Wrap
                 color: "#2e2a26"
                 font.pixelSize: Appearance.fontSize.normal
+                font.strikeout: Lis.objectiveDone
+            }
+            StyledText {
+                visible: !Lis.objectiveDone
+                width: parent.width
+                text: Lis.objective.hint + (Lis.objective.count > 1 ? "  " + Lis.objectiveCount + "/" + Lis.objective.count : "")
+                wrapMode: Text.Wrap
+                color: "#6b5f1e"
+                font.pixelSize: Appearance.fontSize.smaller
             }
         }
     }
 
     HoverHandler {
-        id: hover
+        cursorShape: Qt.PointingHandCursor
     }
 }

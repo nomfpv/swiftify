@@ -417,11 +417,14 @@ Item {
             }
 
             // the game's hud, under the life is strange theme
-            LisHudTransport {
-                visible: Lis.active
+            Loader {
+                active: Lis.active
+                visible: active
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: root.compactHorizontal ? 6 : 22
-                controlsOpacity: root.controlsOpacity
+                sourceComponent: LisHudTransport {
+                    spacing: root.compactHorizontal ? 6 : 22
+                    controlsOpacity: root.controlsOpacity
+                }
             }
 
             Row {

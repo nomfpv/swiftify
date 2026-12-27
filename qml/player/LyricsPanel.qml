@@ -32,12 +32,26 @@ Item {
     property MaterialScheme scheme: Appearance.colors
     /// written on a page of lined paper, under the life is strange theme
     property bool paper: Lis.active
+    /// the dark sheet of the journal's black cover, or the white one
+    property bool darkPaper: scheme.dark
+    readonly property color ink: !paper ? scheme.onSurface : darkPaper ? "#efece6" : "#2e2a26"
+    /// what is not being sung: pencil has to be darker than light to be read
+    readonly property real restOpacity: paper ? 0.55 : 0.34
 
-    LisLinedPaper {
+    Loader {
         anchors.fill: parent
         anchors.margins: 4
-        visible: root.paper
-        dark: root.scheme.dark
+        active: root.paper
+        sourceComponent: LisLinedPaper {
+            dark: root.darkPaper
+
+            // read a moment, not only passed by: an objective waits for it
+            Timer {
+                running: root.visible && !root.suspended && Player.hasLyrics
+                interval: 4000
+                onTriggered: Lis.progress("lyrics")
+            }
+        }
     }
 
     Column {
@@ -149,7 +163,7 @@ Item {
                 radius: 3
                 rotation: -0.6
                 antialiasing: true
-                color: root.scheme.dark ? Qt.rgba(0.77, 0.42, 0.94, 0.32) : Qt.rgba(0.96, 0.85, 0.2, 0.6)
+                color: root.darkPaper ? Qt.rgba(0.77, 0.42, 0.94, 0.32) : Qt.rgba(0.96, 0.85, 0.2, 0.6)
                 opacity: line.active && Player.lyricsSynchronized ? 1 : 0
 
                 Behavior on opacity {
@@ -183,13 +197,13 @@ Item {
                 wrapMode: Text.Wrap
                 font.pixelSize: root.paper ? 24 : 22
                 font.weight: root.paper ? Font.Normal : Font.Bold
-                color: root.paper && !root.scheme.dark ? "#2e2a26" : root.scheme.onSurface
+                color: root.ink
                 // the sung line grows on a spring, or with reduced motion on
                 // the plain ease out the column scrolls with
                 property real springing: line.active ? 1 : 19 / 22
                 property real eased: line.active ? 1 : 19 / 22
                 scale: Appearance.reduceMotion ? eased : springing
-                opacity: line.active ? 1 : 0.34
+                opacity: line.active ? 1 : root.restOpacity
 
                 Behavior on springing {
                     enabled: !root.suspended && !Appearance.reduceMotion
@@ -214,8 +228,8 @@ Item {
                 text: line.romaji
                 wrapMode: Text.Wrap
                 font.pixelSize: 13
-                color: root.scheme.onSurfaceVariant
-                opacity: line.active ? 0.85 : 0.34
+                color: root.paper ? root.ink : root.scheme.onSurfaceVariant
+                opacity: line.active ? 0.85 : root.restOpacity
             }
 
             MouseArea {
@@ -230,7 +244,7 @@ Item {
             topPadding: 18
             text: qsTr("Lyrics provided by ") + Player.lyricsProvider
             font.pixelSize: Appearance.fontSize.smaller
-            color: root.scheme.outline
+            color: root.paper ? Qt.alpha(root.ink, 0.6) : root.scheme.outline
         }
     }
 }

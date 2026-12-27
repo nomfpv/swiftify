@@ -13,10 +13,19 @@ Item {
     property int maximum: 3
     property int flying: 0
 
-    /// a whole cloud of them at once, staggered
+    /// a whole cloud of them, one setting off just after another
+    property int waiting: 0
     function swarm(count: int) {
-        for (let index = 0; index < count; ++index) {
-            Qt.callLater(() => root.launch(true))
+        waiting = Math.min(24, waiting + count)
+    }
+    Timer {
+        running: root.waiting > 0
+        interval: 110
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            --root.waiting
+            root.launch(true)
         }
     }
 
@@ -26,6 +35,7 @@ Item {
         ++caught
         UiState.showCatchphrase(qsTr("The butterfly... I need a photo of it."))
         Lis.find("catch")
+        Lis.progress("butterfly")
     }
 
     function launch(forced: bool) {

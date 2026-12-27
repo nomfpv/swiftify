@@ -586,23 +586,24 @@ FocusScope {
 
         // lyrics and the queue on a page of the journal's black paper, under
         // the life is strange theme
-        LisLinedPaper {
-            visible: Lis.active && !root.journal && panelHost.visible
-                     && (root.shownPanel === "lyrics" || root.shownPanel === "queue")
+        Loader {
+            active: Lis.active && !root.journal && panelHost.visible
+                    && (root.shownPanel === "lyrics" || root.shownPanel === "queue")
             x: panelHost.x - 22
             y: panelHost.y - 16
             width: panelHost.width + 44
             height: panelHost.height + 32
             opacity: panelHost.opacity * 0.92
-            dark: true
-            marginX: 18
+            sourceComponent: LisLinedPaper {
+                dark: true
+                marginX: 18
+            }
         }
 
         ImmersiveNowPlaying {
             id: nowPlaying
             objectName: "immersiveNowPlaying"
-            visible: !root.journal
-            Reveal.shown: Player.hasSong && !root.panelOnly
+            Reveal.shown: Player.hasSong && !root.panelOnly && !root.journal
             layout: immersiveLayout
             metadataWidth: Math.min(root.showsVideo ? 560 : root.metadataWidth, root.nowPlayingWidth)
             animateLayout: root.layoutMoving

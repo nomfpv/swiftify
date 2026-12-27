@@ -46,8 +46,64 @@ QtObject {
         property bool stickers: true
         property bool cameo: true
         property bool easterEggs: true
+        property bool objectives: true
         property string found: "{}"
         property string texts: "[]"
+        // the day each of the timed surprises last came, so that opening the
+        // app again does not bring them back
+        property string said: "{}"
+        // the objectives done, by day, how far today's is, and the day the
+        // first was handed out
+        property string objectivesDone: "{}"
+        property string objectiveProgress: "{}"
+        property int objectivesSince: 0
+    }
+
+    // --- the day ------------------------------------------------------------------
+
+    /// the day it is in max's journal, which moves on at midnight while the
+    /// app stays open: what is bound to it follows
+    property date day: today()
+    readonly property int dayNumber: numberOf(day)
+    readonly property Timer midnight: Timer {
+        running: root.active
+        interval: 60000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.checkDay()
+    }
+    function checkDay() {
+        const now = today()
+        if (numberOf(now) !== dayNumber) {
+            day = now
+        }
+    }
+    /// days since 1970 on the listener's own calendar, whatever the time zone
+    function numberOf(date: date): int {
+        return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000)
+    }
+    function dateOf(number: int): date {
+        const utc = new Date(number * 86400000)
+        return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate())
+    }
+    /// true the first time it is asked for `key` on a day
+    function firstToday(key: string): bool {
+        const said = parsed(store.said, {})
+        const number = numberOf(today())
+        if (said[key] === number) {
+            return false
+        }
+        said[key] = number
+        store.said = JSON.stringify(said)
+        return true
+    }
+    /// what is stored, or `fallback` for a file edited into nonsense
+    function parsed(text: string, fallback: var): var {
+        try {
+            return JSON.parse(text) || fallback
+        } catch (error) {
+            return fallback
+        }
     }
 
     // --- optional photos: the theme's easter eggs ---------------------------------
@@ -87,9 +143,9 @@ QtObject {
         { id: "wowser", title: "Wowser", image: "sticker_camera.png", hint: "Type Max's favourite word." },
         { id: "chaos", title: "Chaos Theory", image: "episode3.jpg", hint: "Let chance decide." },
         { id: "groundhog", title: "Groundhog Day-ja Vue", image: "episode2.jpg", hint: "Do it again. And again." },
-        { id: "continued", title: "To Be Continued...", image: "episode5.jpg", hint: "Listen until the very end." }
+        { id: "continued", title: "To Be Continued...", image: "episode5.jpg", hint: "Listen until your queue runs out." }
     ]
-    readonly property var found: JSON.parse(store.found)
+    readonly property var found: parsed(store.found, {})
     readonly property int foundCount: Object.keys(found).length
     signal eggFound(var egg)
     /// max's journal is open over the window
@@ -136,7 +192,7 @@ QtObject {
     // --- texts ----------------------------------------------------------------------
 
     signal textReceived(var message)
-    readonly property var receivedTexts: JSON.parse(store.texts)
+    readonly property var receivedTexts: parsed(store.texts, [])
 
     /// a text arrives on max's phone, and stays in the journal's sms tab
     function text(message: var) {
@@ -158,17 +214,49 @@ QtObject {
 
     /// the storm is up: fridays (the storm's day), or a song that calls it
     property bool storm: false
-    /// it snows: only when switched on in the settings
-    property bool snow: store.snowFall
 
     readonly property string base: "qrc:/qt/qml/Swiftify/resources/lis/"
+    /// one of the journal's pictures, or none while another theme is on, so
+    /// that the parts of the window that only this theme shows load nothing
     function asset(name: string): url {
-        return base + name
+        return active ? base + name : ""
+    }
+
+    // --- songs --------------------------------------------------------------------
+
+    /// a song's title in lower case and whole words, a space either side of
+    /// each: without who features on it or which remaster it is
+    function titleWords(name: string): string {
+        const title = name.toLowerCase().replace(/[(\[](feat|ft|with)\b[^)\]]*[)\]]/g, " ").replace(/\s[-–]\s.*$/, "")
+        return " " + title.split(/[\s.,;:!?"“”„()\[\]\/&+*~…-]+/).filter(word => word.length > 0).join(" ") + " "
+    }
+    /// whether the title has one of `words` (or phrases) in it. only whole
+    /// words count, and only the title: a train is not rain, and every song
+    /// of frank ocean's is not about the sea
+    function titleMentions(name: string, words: var): bool {
+        const title = titleWords(name)
+        return words.some(word => title.includes(" " + word + " "))
+    }
+
+    /// the soundtrack, the score, and the licensed songs the game is known for
+    function isFromTheGame(song: var): bool {
+        const album = (song.albumName || "").toLowerCase()
+        const artist = (song.artists || "").toLowerCase()
+        const title = (song.name || "").toLowerCase()
+        if (album.includes("life is strange") || artist.includes("syd matters") || artist.includes("jonathan morali")) {
+            return true
+        }
+        const songs = [["to all of you", "syd matters"], ["obstacles", "syd matters"], ["mt. washington", "local natives"],
+                       ["spanish sahara", "foals"], ["crosses", "josé gonzález"], ["crosses", "jose gonzalez"],
+                       ["lua", "bright eyes"], ["something good", "alt-j"], ["santa monica dream", "angus & julia stone"],
+                       ["piano fire", "sparklehorse"], ["kids", "mgmt"], ["got to keep on", "the chemical brothers"],
+                       ["the sun", "mogwai"], ["youth", "daughter"]]
+        return songs.some(pair => title.startsWith(pair[0]) && artist.includes(pair[1]))
     }
 
     /// max's handwriting, as the journal and the game write it
     readonly property FontLoader hand: FontLoader {
-        source: root.base + "HelvetiHand.ttf"
+        source: root.asset("HelvetiHand.ttf")
     }
     readonly property string handFamily: hand.status === FontLoader.Ready ? hand.name : "HelvetiHand"
     /// the handwriting runs small beside the interface face
@@ -190,8 +278,8 @@ QtObject {
 
     /// arcadia bay as the journal paints it, behind the immersive player
     readonly property list<string> paintings: [
-        "painting_lighthouse.png", "painting_doe.png", "postcard_oregon.png", "painting_clouds.png",
-        "painting_forest.png"
+        "backdrop_lighthouse.jpg", "backdrop_doe.jpg", "backdrop_oregon.jpg", "backdrop_clouds.jpg",
+        "backdrop_forest.jpg"
     ]
 
     readonly property var episodes: [
@@ -263,17 +351,68 @@ QtObject {
         "answer now or I freak", "ugh. hella broken."
     ]
 
-    /// the game's objectives, as the yellow sticky note in the journal has them
-    readonly property list<string> objectives: [
-        "Water Lisa, my plant.", "Give Warren his flash drive back.", "Meet Chloe at the Two Whales.",
-        "Take a photo for the Everyday Heroes contest.", "Return Kate's book.", "Find a song for Chloe's truck.",
-        "Get to the lighthouse.", "Ask Joyce for a breakfast special.", "Survive the Vortex Club party.",
-        "Find the blue butterfly.", "Go Ape with Warren at the drive-in.", "Fix the photo wall. Again."
+    // --- objectives -----------------------------------------------------------------
+
+    /// the game's objectives, as the yellow sticky note in the journal has
+    /// them, one a day, each with something in the app that does it: `on` is
+    /// what has to happen (LisObjectives), `count` how many times
+    readonly property var objectives: [
+        { text: "Water Lisa, my plant.", hint: "Play five songs.", on: "song", count: 5 },
+        { text: "Fix what went wrong.", hint: "Rewind three times.", on: "rewind", count: 3 },
+        { text: "Meet Chloe at the Two Whales.", hint: "Search for the diner.", on: "diner", count: 1 },
+        { text: "Take a photo for the Everyday Heroes contest.", hint: "Like a song.", on: "photo", count: 1 },
+        { text: "Return Kate's book.", hint: "Read a song's lyrics.", on: "lyrics", count: 1 },
+        { text: "Find a song for Chloe's truck.", hint: "Add a song to a playlist.", on: "playlist", count: 1 },
+        { text: "Get to the lighthouse.", hint: "Open the full-screen player.", on: "immersive", count: 1 },
+        { text: "Test Warren's chaos theory.", hint: "Turn shuffle on.", on: "shuffle", count: 1 },
+        { text: "Survive the Vortex Club party.", hint: "Play ten songs.", on: "song", count: 10 },
+        { text: "Find the blue butterfly.", hint: "Click one as it flies by.", on: "butterfly", count: 1 },
+        { text: "Headphones on, world off.", hint: "Play a song from the game.", on: "soundtrack", count: 1 },
+        { text: "Relive this moment.", hint: "Turn repeat on.", on: "repeat", count: 1 }
     ]
-    /// starts the optional photos over, and forgets the texts
+    function objectiveOf(number: int): var {
+        return objectives[number % objectives.length]
+    }
+    readonly property var objective: objectiveOf(dayNumber)
+    readonly property var objectivesDone: parsed(store.objectivesDone, {})
+    readonly property int objectivesDoneCount: Object.keys(objectivesDone).length
+    readonly property bool objectiveDone: isObjectiveDone(dayNumber)
+    /// how many times today's has happened so far
+    readonly property int objectiveCount: {
+        const progress = parsed(store.objectiveProgress, {})
+        return progress.day === dayNumber ? progress.count : 0
+    }
+    signal objectiveCompleted(var objective)
+    function isObjectiveDone(number: int): bool {
+        return objectivesDone[number] !== undefined
+    }
+    /// something an objective may be waiting for happened
+    function progress(event: string) {
+        if (!active || !store.objectives) {
+            return
+        }
+        checkDay()
+        if (objectiveDone || objective.on !== event) {
+            return
+        }
+        const count = objectiveCount + 1
+        store.objectiveProgress = JSON.stringify({ day: dayNumber, count: count })
+        if (count >= objective.count) {
+            const next = Object.assign({}, objectivesDone)
+            next[dayNumber] = today().getTime()
+            store.objectivesDone = JSON.stringify(next)
+            objectiveCompleted(objective)
+        }
+    }
+
+    /// starts the optional photos and the objectives over, and forgets the texts
     function resetJournal() {
         store.found = "{}"
         store.texts = "[]"
+        store.said = "{}"
+        store.objectivesDone = "{}"
+        store.objectiveProgress = "{}"
+        store.objectivesSince = dayNumber
     }
 
     property int quoteIndex: 0

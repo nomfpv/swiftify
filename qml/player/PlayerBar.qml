@@ -159,14 +159,16 @@ Item {
             iconColor: Lis.active ? root.scheme.onSurface : root.scheme.onPrimary
             onClicked: Player.togglePlayback()
 
-            LisSketchCircle {
-                visible: Lis.active
+            Loader {
+                active: Lis.active
                 anchors.centerIn: parent
                 width: parent.width + 4
                 height: parent.height + 2
-                color: root.scheme.onSurface
-                boiling: Player.playing
-                seed: 3
+                sourceComponent: LisSketchCircle {
+                    color: root.scheme.onSurface
+                    boiling: Player.playing
+                    seed: 3
+                }
             }
         }
 

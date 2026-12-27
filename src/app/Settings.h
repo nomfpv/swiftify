@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include "app/Paths.h"
+
 #include <QObject>
 #include <QSettings>
 #include <QString>
@@ -305,8 +307,8 @@ private:
     bool m_normalizeVolume = false;
     bool m_crossfadeEnabled = false;
     bool m_autoplayEnabled = true;
-    bool m_songEditsEnabled = true;
-    QString m_songEditsDirectory = QStringLiteral("D:/SwiftifyEdits");
+    bool m_songEditsEnabled = false;
+    QString m_songEditsDirectory = paths::cacheDirectory() + QStringLiteral("/edits/videos");
     QString m_songEditsCookies;
     int m_crossfadeDurationSeconds = 5;
     int m_songCacheMegabytes = 1000;

@@ -806,6 +806,13 @@ EditFinder::EditFinder(PlaybackController *player, Settings *settings, QObject *
     connect(player, &PlaybackController::currentSongChanged, this, &EditFinder::followPlayer);
     connect(player, &PlaybackController::queueChanged, this, &EditFinder::followPlayer);
     connect(settings, &Settings::songEditsEnabledChanged, this, [this] {
+        if (!m_settings->songEditsEnabled()) {
+            // the borrowed login goes with them
+            QFile::remove(m_cookies);
+            m_cookiesReady = false;
+        } else if (m_prepared) {
+            exportCookies();
+        }
         emit availableChanged();
         followPlayer();
     });
@@ -1087,7 +1094,7 @@ void EditFinder::exportCookies()
         // only youtube's and google's are kept: yt-dlp reads them a second
         // sooner, and nothing else of the browser's sits on the disk
         QFile all(fresh);
-        if (all.open(QIODevice::ReadOnly)) {
+        if (m_settings->songEditsEnabled() && all.open(QIODevice::ReadOnly)) {
             QByteArray kept;
             for (const QByteArray &line : all.readAll().split('\n')) {
                 if (line.startsWith('#') || line.contains("youtube.com") || line.contains("google.com")) {

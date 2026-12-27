@@ -44,7 +44,7 @@ class EditJob;
 /// the likeliest few downloaded at once, and each matched against the song
 /// so the lyrics run in time over it, sped up, slowed or cut. the next song
 /// in the queue is fetched while this one plays. the videos live in one
-/// folder (D:\SwiftifyEdits by default) that holds only the songs playing
+/// folder (edits/videos in the app's cache by default) that holds only the songs playing
 /// and next, and is emptied when edits start; all else (cookies, what was
 /// found, the sound matched by) stays in the app's cache. switched off, it does
 /// nothing at all: no process, no file, not even a look at the disk.
@@ -123,7 +123,7 @@ private:
     QHash<QString, EditJob *> m_jobs;
     QString m_currentKey;
     QString m_nextKey;
-    // D:\SwiftifyEdits\index.json: no videos, only which fit which song
+    // index.json in the cache: no videos, only which fit which song
     QJsonObject m_memory;
     Song m_next;
 };
